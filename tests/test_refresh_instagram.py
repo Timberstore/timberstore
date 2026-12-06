@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from datetime import datetime, timezone
 import importlib.util
 import io
 import json
@@ -162,3 +164,48 @@ class RefreshTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, 'legacy production manifest is read-only'):
                 feed.main()
         self.assertEqual(self.output.read_bytes(), self.original)
+
+    def test_monitor_reports_validity_and_warns_near_expiry(self):
+        now = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+        for expires, warning in [('2027-01-01T12:00:00Z', False), ('2026-12-20T12:00:00Z', True)]:
+            with self.subTest(expires=expires), patch.object(feed, 'meta_posts', return_value=iter(posts())):
+                log = io.StringIO()
+                step_output = self.output.with_name('github-output')
+                step_output.write_text('')
+                with redirect_stdout(log), patch.dict(feed.os.environ, {'GITHUB_OUTPUT': str(step_output)}):
+                    feed.monitor('private-token', 'v27.0', expires, now)
+                self.assertEqual(step_output.read_text(), f'renewal_due={str(warning).lower()}\n')
+                self.assertIn('account and media are reachable', log.getvalue())
+                self.assertEqual('::warning::' in log.getvalue(), warning)
+                self.assertNotIn('private-token', log.getvalue())
+
+    def test_monitor_rejects_missing_invalid_and_expired_metadata(self):
+        now = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+        for expires in ('', 'private-value', '2026-12-06T12:00:00Z'):
+            with self.subTest(expires=expires), patch.object(feed, 'meta_posts', return_value=iter(posts())):
+                with redirect_stdout(io.StringIO()), self.assertRaises(feed.RefreshError) as result:
+                    feed.monitor('private-token', 'v27.0', expires, now)
+                self.assertNotIn('private', str(result.exception))
+
+    def test_monitor_declines_empty_media_list(self):
+        with patch.object(feed, 'meta_posts', return_value=iter(())):
+            with self.assertRaisesRegex(feed.RefreshError, 'no supported media'):
+                feed.monitor('private-token', 'v27.0', '2027-01-01T12:00:00Z',
+                             datetime(2026, 12, 6, tzinfo=timezone.utc))
+
+    def test_monitor_cli_cannot_write_snapshot_and_sanitizes_api_failure(self):
+        env = {'META_INSTAGRAM_TOKEN': 'private-token', 'META_INSTAGRAM_API_VERSION': 'v27.0',
+               'META_INSTAGRAM_TOKEN_EXPIRES_AT': '2027-01-01T12:00:00Z'}
+        with patch.dict(feed.os.environ, env), patch('sys.argv', ['refresh', '--monitor', '--output', str(self.output)]):
+            with patch.object(feed, 'meta_posts', return_value=iter(posts())), patch.object(feed, 'refresh') as refresh:
+                with patch.object(feed, 'datetime', wraps=datetime) as clock, redirect_stdout(io.StringIO()):
+                    clock.now.return_value = datetime(2026, 12, 6, tzinfo=timezone.utc)
+                    feed.main()
+                refresh.assert_not_called()
+            with patch.object(feed, 'build_opener') as opener:
+                opener.return_value.open.side_effect = URLError('private-url')
+                with self.assertRaises(SystemExit) as result:
+                    feed.main()
+            self.assertIn('Meta API: network or invalid response', str(result.exception))
+            self.assertNotIn('private', str(result.exception))
+            self.assertEqual(self.output.read_bytes(), self.original)

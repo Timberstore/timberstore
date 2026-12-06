@@ -1,6 +1,6 @@
 """Publish a complete gallery from authorized Meta media or owner-supplied files."""
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from http.client import HTTPException
 from io import BytesIO
@@ -222,13 +222,43 @@ def check_snapshot(manifest):
     return len(posts)
 
 
+def monitor(token, version, expiry, now):
+    if next(meta_posts(token, version), None) is None:
+        raise RefreshError('Meta API returned no supported media for the authorized account')
+    print('Meta API: authorized Timber Store account and media are reachable')
+    try:
+        expires = datetime.strptime(expiry, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise RefreshError('configure META_INSTAGRAM_TOKEN_EXPIRES_AT as YYYY-MM-DDTHH:MM:SSZ') from None
+    remaining = expires - now
+    if remaining <= timedelta(0):
+        raise RefreshError('recorded Meta token expiry has passed; verify the token and expiry setting')
+    print(f'Meta token: recorded expiry {expires:%Y-%m-%d %H:%M} UTC, {remaining.days} whole days left')
+    renewal_due = remaining <= timedelta(days=14)
+    if renewal_due:
+        print('::warning::Meta token expires within 14 days. Renew the token and update the recorded expiry.')
+    if output := os.getenv('GITHUB_OUTPUT'):
+        with Path(output).open('a', encoding='utf-8') as stream:
+            stream.write(f'renewal_due={str(renewal_due).lower()}\n')
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--import-manifest', type=Path, help='JSON with posts and adjacent local image files')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--import-manifest', type=Path, help='JSON with posts and adjacent local image files')
     parser.add_argument('--output', type=Path, default=SNAPSHOT)
-    parser.add_argument('--check', action='store_true', help='verify the snapshot without network or writes')
+    mode.add_argument('--check', action='store_true', help='verify the snapshot without network or writes')
+    mode.add_argument('--monitor', action='store_true', help='check Meta API and token expiry without publishing')
     args = parser.parse_args()
     try:
+        if args.monitor:
+            monitor(
+                os.getenv('META_INSTAGRAM_TOKEN'),
+                os.getenv('META_INSTAGRAM_API_VERSION', ''),
+                os.getenv('META_INSTAGRAM_TOKEN_EXPIRES_AT', ''),
+                datetime.now(timezone.utc),
+            )
+            return
         if args.check:
             print(f'Verified {check_snapshot(args.output)} snapshot images')
             return
