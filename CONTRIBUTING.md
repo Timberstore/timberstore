@@ -15,7 +15,7 @@
 5. **Modul dodržuje kontrakt**: `name` + `pages` + idempotentní `init`, spouštěný v try/catch.
 6. **Selektory, eventy, detekce stránky a texty Shoptetu jen v `core/`.**
 7. **CSS: `ts-` + BEM + `--ts-*` proměnné**, přepisy Shoptetu jen v `styles/overrides/`.
-8. **Rozpočet: JS ≤ 30 kB, CSS ≤ 15 kB gzip**, nic blokujícího, PageSpeed nesmí klesnout.
+8. **Rozpočet: JS ≤ 37 120 B, CSS ≤ 33 280 B gzip**, zmeny rozpočtu podliehajú schváleniu vlastníka (sekcia 3.4).
 9. **Před nasazením preview + checklist**; viditelné změny schvaluje klient.
 10. **Hromadné importy: záloha exportem + dry-run + jen měněné sloupce.**
 11. **Každá změna má kód karty z Trella**; každá změna v adminu jde do `ADMIN-CHANGES.md` i s původním stavem.
@@ -164,6 +164,16 @@ Všechno povinné, u každého releasu:
 
 ### 3.4 Výkonový rozpočet
 
+#### Platné pre nové zostavenia z main
+
+- Rozpočty v `performance-budgets.json` platia nezávisle od čísla verzie. JS má limit **37 120 B gzip** a CSS **33 280 B gzip**. Build pri prekročení zlyhá.
+- Na reprodukciu staršieho vydania použi jeho pôvodný tag alebo nemenný commit a v ňom evidovaný toolchain. Nasledujúce záznamy limitov sú historické.
+- Použi Node z `.node-version` a `npm ci`. PR kontrola zostaví výsledok zlúčenia s base a porovná ho s uloženými balíkmi na SHA base vetvy. Meria bajty bez kompresie aj s gzip a vypočíta deltu a rezervu. Lokálne možno zvoliť referenciu cez `TIMBER_BUILD_BASE_SHA=<plný SHA> npm run build`.
+- Zmenu limitov alebo ich vynucovania predlož samostatne a s dôvodom, meraním a výslovným schválením vlastníka v GitHub review. CODEOWNERS určuje vlastníka týchto súborov. Pre technické vynútenie na main musí správca zapnúť povinný PR a schválenie code ownerom, zrušenie neaktuálnych schválení pri nových commitoch a povinný check **Bundle size and reproducible assets**. CODEOWNERS začne priraďovať vlastníka, keď bude súbor na cieľovej vetve.
+
+#### Historické záznamy a pravidlá
+
+
 - **Schválená stabilná `0.7.6` (1. 11. 2026):** preberá limity rc.0–rc.4 JS 36.25 / CSS 32.5 KiB bez zvýšenia; namerané 36.13 / 32.11 KiB. CSS identické s rc.4, len aktivácia schváleného frontendového modulu aj mimo preview a verzia buildu. Majiteľ schválil release a prepne PROD v Shoptete sám. Staršie limity/tagy nezmenené. Safari/iPhone a PageSpeed NOT TESTED.
 
 
@@ -277,7 +287,7 @@ Všechno povinné, u každého releasu:
 - **Testovací preview 0.6.6 (schváleno klientem 12. 10. 2026):** CSS limit 17 kB gzip pouze pro tuto vývojovou verzi; JS zůstává 30 kB. Produkční 0.6.5 beze změny.
 
 - **Výjimka v0.6.5:** klient 9. 10. 2026 povolil CSS limit 16 kB pro testovací build; 12. 10. 2026 schválil finální 0.6.5 k vydání. Schválený build ponechává 16 kB CSS / 30 kB JS gzip. Výjimka ve build skriptu platí pouze pro package version 0.6.5; ostatní verze mimo výše schválené preview používají standardní 15 kB CSS limit.
-- `timber.min.js` **≤ 30 kB gzip**, `timber.min.css` **≤ 15 kB gzip** — build při překročení **selže**.
+- Pôvodný predvolený limit bol 30 KiB pre JS a 15 KiB pre CSS gzip. Historické tagy si zachovávajú vlastné limity.
 - Žádný nový skript blokující vykreslování. Náš balík je vždy `defer`.
 - PageSpeed Insights (mobil) před a po nasazení — skóre ani LCP/CLS **nesmí klesnout**. Výsledek se zapíše do CHANGELOGu.
 - Obrázky přes CDN Shoptetu s parametry velikosti, s `width`/`height` (viz V2).

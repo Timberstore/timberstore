@@ -5,10 +5,15 @@ Pravidla vývoje: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Rozběhnutí
 ```bash
-npm install
+npm ci
 npm run build      # dist/timber.min.js + dist/timber.min.css + kontrola rozpočtu
 npm run lint
 ```
+
+Node pre aktuálny build je uvedený v `.node-version`. Rozpočty pre gzip sú v
+`performance-budgets.json`. Build kontroluje oba limity bez ohľadu na číslo
+verzie. Pri PR sa výsledok porovnáva s artefaktmi na presnom SHA cieľovej vetvy.
+Pravidlá schvaľovania zmien limitov sú v [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Vydání
 ```bash

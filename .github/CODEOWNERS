@@ -1,0 +1,8 @@
+# Performance budget and its enforcement. Require code owner review on main.
+/performance-budgets.json @timberpredaj-hue
+/scripts/build.mjs @timberpredaj-hue
+/.github/workflows/build-budget.yml @timberpredaj-hue
+/.github/CODEOWNERS @timberpredaj-hue
+/.node-version @timberpredaj-hue
+/package.json @timberpredaj-hue
+/package-lock.json @timberpredaj-hue
