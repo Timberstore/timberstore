@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/refresh-instagram.yml'
+      - '.github/workflows/publish-instagram-gallery.yml'
+      - 'data/instagram.json'
+      - 'data/instagram-v2/**'
       - 'scripts/refresh-instagram.py'
       - 'tests/test_refresh_instagram.py'
       - 'tests/test_instagram_browser.py'
@@ -22,10 +25,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install Pillow==12.3.0
+      - run: python scripts/refresh-instagram.py --check
       - run: python -m unittest discover -s tests -p 'test_refresh_instagram.py'
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: .node-version
       - run: npm ci && npm run lint && npm run build
       - run: |
           pip install playwright==1.62.0

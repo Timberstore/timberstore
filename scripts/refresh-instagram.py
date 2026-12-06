@@ -20,6 +20,10 @@ MAX_POSTS = 16
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
 USERNAME = 'timberstore.sk'
+SNAPSHOT = Path('data/instagram-v2/instagram.json')
+LEGACY = Path('data/instagram.json')
+SNAPSHOT_PATH = re.compile(r'instagram-media/([a-f0-9]{64})\.jpg')
+SNAPSHOT_MAX_BYTES = 192 * 1024
 POST_PATH = re.compile(r'/(p|reel)/([\w-]+)/?', re.ASCII)
 
 
@@ -113,8 +117,13 @@ def encode_image(content):
         image = ImageOps.exif_transpose(image).convert('RGB')
         image.thumbnail((640, 640), Image.Resampling.LANCZOS)
         result = BytesIO()
-        image.save(result, format='JPEG', quality=85, optimize=True)
-        return result.getvalue()
+        for quality in (85, 80, 75):
+            result.seek(0)
+            result.truncate()
+            image.save(result, format='JPEG', quality=quality, optimize=True)
+            if result.tell() <= SNAPSHOT_MAX_BYTES:
+                return result.getvalue()
+        raise RefreshError('optimized JPEG exceeds snapshot limit')
 
 
 def prepare(posts, read_image):
@@ -183,12 +192,48 @@ def refresh(posts, read_image, output):
     print(f'Prepared {len(records)} posts with verified local images')
 
 
+def check_snapshot(manifest):
+    posts = json.loads(manifest.read_text(encoding='utf-8'))['posts']
+    if not isinstance(posts, list) or not MIN_POSTS <= len(posts) <= MAX_POSTS:
+        raise RefreshError('snapshot must contain 6–16 posts')
+    seen = set()
+    for post in posts:
+        url = urlsplit(post['url'])
+        match = POST_PATH.fullmatch(url.path)
+        if (url.scheme != 'https' or url.netloc != 'www.instagram.com' or not match or
+                post['url'] != f'https://www.instagram.com/{match[1]}/{match[2]}/' or
+                match[2] in seen or not isinstance(post['alt'], str)):
+            raise RefreshError('invalid or duplicate Instagram permalink or alt text')
+        seen.add(match[2])
+        filename = SNAPSHOT_PATH.fullmatch(post['image'])
+        if not filename:
+            raise RefreshError('snapshot must use content-addressed JPEG paths')
+        path = manifest.parent / post['image']
+        if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+            raise RefreshError('snapshot JPEG must be a regular file')
+        with path.open('rb') as source:
+            data = source.read(SNAPSHOT_MAX_BYTES + 1)
+        if len(data) > SNAPSHOT_MAX_BYTES or sha256(data).hexdigest() != filename[1]:
+            raise RefreshError('snapshot JPEG exceeds the size limit or has the wrong hash')
+        with Image.open(BytesIO(data), formats=('JPEG',)) as image:
+            if max(image.size) > 640:
+                raise RefreshError('snapshot exceeds 640 pixels')
+            image.load()
+    return len(posts)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--import-manifest', type=Path, help='JSON with posts and adjacent local image files')
-    parser.add_argument('--output', type=Path, default=Path('data/instagram.json'))
+    parser.add_argument('--output', type=Path, default=SNAPSHOT)
+    parser.add_argument('--check', action='store_true', help='verify the snapshot without network or writes')
     args = parser.parse_args()
     try:
+        if args.check:
+            print(f'Verified {check_snapshot(args.output)} snapshot images')
+            return
+        if args.output.resolve() == LEGACY.resolve():
+            raise RefreshError('the legacy production manifest is read-only')
         if args.import_manifest:
             posts = json.loads(args.import_manifest.read_text(encoding='utf-8'))['posts']
             refresh(posts, lambda name: read_local_image(args.import_manifest.parent, name), args.output)

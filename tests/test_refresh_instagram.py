@@ -132,3 +132,33 @@ class RefreshTests(unittest.TestCase):
     def test_local_import_rejects_path_traversal(self):
         with self.assertRaises(feed.RefreshError):
             feed.read_local_image(self.output.parent, '../private.jpg')
+
+    def test_checked_in_snapshot_passes(self):
+        root = Path(__file__).resolve().parents[1]
+        snapshot = root / feed.SNAPSHOT
+        self.assertGreaterEqual(feed.check_snapshot(snapshot), 6)
+
+    def test_snapshot_rejects_missing_files_and_tampered_images(self):
+        feed.refresh(posts(), lambda _: jpeg(), self.output)
+        self.assertEqual(feed.check_snapshot(self.output), 7)
+        path = next(self.output.parent.rglob('*.jpg'))
+        path.write_bytes(b'changed')
+        with self.assertRaises(feed.RefreshError):
+            feed.check_snapshot(self.output)
+        path.unlink()
+        with self.assertRaises(feed.RefreshError):
+            feed.check_snapshot(self.output)
+
+    def test_snapshot_rejects_duplicate_permalinks(self):
+        feed.refresh(posts(), lambda _: jpeg(), self.output)
+        manifest = json.loads(self.output.read_text())
+        manifest['posts'][1]['url'] = manifest['posts'][0]['url']
+        self.output.write_text(json.dumps(manifest))
+        with self.assertRaises(feed.RefreshError):
+            feed.check_snapshot(self.output)
+
+    def test_legacy_production_manifest_cannot_be_refreshed(self):
+        with patch.object(feed, 'LEGACY', self.output), patch('sys.argv', ['refresh', '--output', str(self.output)]):
+            with self.assertRaisesRegex(SystemExit, 'legacy production manifest is read-only'):
+                feed.main()
+        self.assertEqual(self.output.read_bytes(), self.original)
