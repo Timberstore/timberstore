@@ -4,23 +4,32 @@ import { setupHorizontalSlider } from '../../core/horizontal-slider.js';
 import { INSTAGRAM_FEEDS, SOCIALS } from '../../core/contacts.js';
 import { TEXTS } from '../../core/texts.js';
 
-let discoveryObserver;
-let feedRequest;
+let started;
+let requested;
 let publicItems = [];
 
-async function loadItem(post, feedUrl) {
+// Defer the manifest and image requests until the gallery is near the viewport.
+const near = new IntersectionObserver((entries) => {
+  if (!entries.some((entry) => entry.isIntersecting)) return;
+  requested = true;
+  near.disconnect();
+  loadPublicFeed().then((items) => {
+    publicItems = items;
+    refresh();
+  });
+}, { rootMargin: '400px' });
+
+async function loadItem({ url, image, alt }, feedUrl) {
   try {
-    const link = document.createElement('a');
-    link.href = post.url;
-    if (link.origin !== 'https://www.instagram.com' || !/^\/(p|reel)\/[\w-]+\/?$/.test(link.pathname)) return;
-    const image = new URL(post.image, feedUrl);
-    if (!/^instagram-media\/[a-f0-9]{64}\.jpg$/.test(post.image) &&
-      !image.href.startsWith('https://cdn.myshoptet.com/usr/www.timberstore.sk/user/system/instagram/')) return;
+    if (!/^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/.test(url) ||
+        !/^instagram-media\/[a-f0-9]{64}\.jpg$/.test(image)) return;
     const thumbnail = new Image(400, 400);
-    thumbnail.alt = typeof post.alt === 'string' ? post.alt : '';
+    thumbnail.alt = alt || '';
     thumbnail.referrerPolicy = 'no-referrer';
-    thumbnail.src = image.href;
+    thumbnail.src = new URL(image, feedUrl).href;
     await thumbnail.decode();
+    const link = document.createElement('a');
+    link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.append(thumbnail);
@@ -28,30 +37,31 @@ async function loadItem(post, feedUrl) {
     item.className = 'instagram-widget-item';
     item.append(link);
     return item;
-  } catch { /* Reject malformed entries and broken images. */ }
+  } catch { /* Broken photos are omitted. */ }
 }
 
 async function loadPublicFeed() {
   let best = [];
   for (const url of INSTAGRAM_FEEDS) {
     const controller = new AbortController();
-    let timeout;
+    const decoded = [];
+    let timer;
     try {
       const deadline = new Promise((resolve) => {
-        timeout = setTimeout(() => { controller.abort(); resolve([]); }, 6000);
+        timer = setTimeout(() => { controller.abort(); resolve(); }, 6000);
       });
-      const response = await fetch(url, {
-        signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer',
-      });
+      const response = await fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (!response.ok) continue;
       const { posts } = await response.json();
       if (!Array.isArray(posts)) continue;
-      const checked = Promise.all(posts.slice(0, 40).map((post) => loadItem(post, url)));
-      const valid = (await Promise.race([checked, deadline])).filter(Boolean);
+      await Promise.race([Promise.all(posts.slice(0, 16).map(async (post, index) => {
+        if (post) decoded[index] = await loadItem(post, url);
+      })), deadline]);
+      const valid = decoded.filter(Boolean);
       if (valid.length >= 6) return valid;
       if (valid.length > best.length) best = valid;
-    } catch { /* Try the other CDN. */ }
-    finally { clearTimeout(timeout); }
+    } catch { /* Try the next snapshot. */ }
+    finally { clearTimeout(timer); }
   }
   return best;
 }
@@ -160,18 +170,9 @@ function refresh() {
   if (nativeSlot) nativeSlot.hidden = !nativeSlot.contains(visible);
   if (visible) {
     placeSection(visible);
+    if (!requested) near.observe(visible);
     sync(visible);
   }
-}
-
-function requestFeed() {
-  if (feedRequest || publicItems.length) return;
-  feedRequest = loadPublicFeed().then((items) => {
-    publicItems = items;
-    refresh();
-  }).finally(() => {
-    feedRequest = null;
-  });
 }
 
 export default {
@@ -179,9 +180,8 @@ export default {
   pages: ['home'],
   init() {
     refresh();
-    if (discoveryObserver) return;
-    requestFeed();
-    window.addEventListener('online', requestFeed);
+    if (started) return;
+    started = true;
     document.body.addEventListener('error', (event) => {
       const image = event.target;
       if (!(image instanceof HTMLImageElement) || !image.matches(SEL.instagramImage)) return;
@@ -192,7 +192,7 @@ export default {
     // Apollo moves the widget out of the footer. Observe relevant additions
     // anywhere on the page so consent/delayed insertion still works. Ignore
     // unrelated mutations and keep the public gallery during native updates.
-    discoveryObserver = new MutationObserver((records) => {
+    new MutationObserver((records) => {
       const relevant = records.some((record) =>
         record.type === 'attributes'
           ? record.target.matches(SEL.instagramImage)
@@ -203,8 +203,7 @@ export default {
             ),
       );
       if (relevant) refresh();
-    });
-    discoveryObserver.observe(document.body, {
+    }).observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,

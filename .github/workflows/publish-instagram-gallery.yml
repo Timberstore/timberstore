@@ -1,0 +1,93 @@
+name: Publish Instagram snapshots
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-instagram-snapshots
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' && vars.TIMBER_INSTAGRAM_META_AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      renewal_due: ${{ steps.health.outputs.renewal_due }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==12.3.0
+      - name: Check Meta account, media and token expiry
+        id: health
+        env:
+          META_INSTAGRAM_TOKEN: ${{ secrets.META_INSTAGRAM_TOKEN }}
+          META_INSTAGRAM_API_VERSION: ${{ vars.META_INSTAGRAM_API_VERSION }}
+          META_INSTAGRAM_TOKEN_EXPIRES_AT: ${{ vars.META_INSTAGRAM_TOKEN_EXPIRES_AT }}
+        run: python scripts/refresh-instagram.py --monitor
+  renewal-reminder:
+    needs: monitor
+    if: needs.monitor.outputs.renewal_due == 'true'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      # Fail this reminder so ordinary Actions failure notifications can alert the owner.
+      # The publishing job only depends on the monitor, so a valid token can still update data.
+      - name: Notify that token renewal is due
+        run: |
+          echo '::error::Meta token expires within 14 days. Renew the token and update META_INSTAGRAM_TOKEN_EXPIRES_AT.'
+          exit 1
+  publish:
+    needs: monitor
+    # Enable only after the owner has authorized Meta and provisioned the data branch.
+    if: github.ref == 'refs/heads/main' && vars.TIMBER_INSTAGRAM_META_AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout trusted publishing script
+        uses: actions/checkout@v5
+        with:
+          path: source
+          persist-credentials: false
+      - name: Checkout existing data branch
+        uses: actions/checkout@v5
+        with:
+          ref: instagram-gallery-data
+          path: snapshots
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==12.3.0
+      - name: Refresh and validate snapshots
+        working-directory: snapshots
+        env:
+          META_INSTAGRAM_TOKEN: ${{ secrets.META_INSTAGRAM_TOKEN }}
+          META_INSTAGRAM_API_VERSION: ${{ vars.META_INSTAGRAM_API_VERSION }}
+        run: |
+          python ../source/scripts/refresh-instagram.py
+          python ../source/scripts/refresh-instagram.py --check
+      - name: Publish only snapshot data
+        working-directory: snapshots
+        run: |
+          git add -- data/instagram-v2/
+          result=unchanged
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh authorized Instagram snapshots'
+            git push origin HEAD:refs/heads/instagram-gallery-data
+            result=updated
+          fi
+          sha="$(git rev-parse HEAD)"
+          remote="$(git ls-remote --exit-code origin refs/heads/instagram-gallery-data | cut -f1)"
+          test "$sha" = "$remote"
+          printf 'Instagram snapshot: %s (%s). Verified data branch.\n' "$result" "$sha" >> "$GITHUB_STEP_SUMMARY"

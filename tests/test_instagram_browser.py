@@ -7,8 +7,9 @@ from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIMARY = 'https://raw.githubusercontent.com/Timberstore/timberstore/main/data/'
-MIRROR = 'https://cdn.jsdelivr.net/gh/Timberstore/timberstore@main/data/'
+PRIMARY = 'https://raw.githubusercontent.com/Timberstore/timberstore/instagram-gallery-data/data/instagram-v2/'
+MIRROR = 'https://cdn.jsdelivr.net/gh/Timberstore/timberstore@main/data/instagram-v2/'
+FALLBACK = 'https://raw.githubusercontent.com/Timberstore/timberstore/main/data/instagram-v2/'
 BLOCK = '.instagram-block:visible'
 
 
@@ -30,20 +31,23 @@ class InstagramBrowserTests(unittest.TestCase):
         Image.new('RGB', (120, 120), 'green').save(fixture, 'JPEG')
         cls.photo = fixture.getvalue()
 
-    def open_gallery(self, primary, mirror=None, missing=(), width=1440, delay=False):
+    def open_gallery(self, primary, mirror=None, missing=(), width=1440, delay=False, *, fallback=None, below_fold=False):
         page = self.browser.new_page(viewport={'width': width, 'height': 800})
         self.addCleanup(page.close)
         self.errors = []
+        self.requests = []
         page.on('pageerror', lambda error: self.errors.append(str(error)))
+        spacer = '<div style="height:3000px"></div>' if below_fold else ''
         page.route('https://shop.example/', lambda route: route.fulfill(
-            content_type='text/html', body='<!doctype html><body class="type-index"><div class="overall-wrapper"></div></body>',
+            content_type='text/html', body=f'<!doctype html><body class="type-index"><div class="overall-wrapper">{spacer}</div></body>',
         ))
 
         def serve(route):
             url = route.request.url
+            self.requests.append(url)
             headers = {'Access-Control-Allow-Origin': '*'}
             if url.endswith('instagram.json'):
-                response = primary if url.startswith(PRIMARY) else mirror
+                response = next(value for prefix, value in sources.items() if url.startswith(prefix))
                 if delay and url.startswith(PRIMARY):
                     page.evaluate("""() => {
                       document.querySelector('.ts-instagram--fallback').remove();
@@ -61,8 +65,9 @@ class InstagramBrowserTests(unittest.TestCase):
             else:
                 route.fulfill(content_type='image/jpeg', body=self.photo)
 
-        page.route(f'{PRIMARY}**', serve)
-        page.route(f'{MIRROR}**', serve)
+        sources = {PRIMARY: primary, MIRROR: mirror, FALLBACK: fallback}
+        for prefix in sources:
+            page.route(f'{prefix}**', serve)
         page.goto('https://shop.example/')
         page.add_style_tag(path=ROOT / 'dist/timber.min.css')
         page.add_script_tag(path=ROOT / 'dist/timber.min.js')
@@ -115,3 +120,21 @@ class InstagramBrowserTests(unittest.TestCase):
         gallery = self.expect_photos(page, 0)
         expect(gallery.locator('.ts-instagram__empty')).to_be_visible()
         expect(gallery.locator('.ts-instagram__profile')).to_have_attribute('href', 'https://www.instagram.com/timberstore.sk/')
+
+    def test_defers_all_snapshot_requests_until_gallery_is_near(self):
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                page = self.open_gallery(manifest(), width=width, below_fold=True)
+                # Allow Chromium to deliver the initial non-intersecting notification.
+                page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                self.assertEqual(self.requests, [])
+                page.locator(BLOCK).scroll_into_view_if_needed()
+                gallery = self.expect_photos(page, 8)
+                self.assertEqual(len(self.requests), 9)
+                self.assertTrue(all(url.startswith(PRIMARY) for url in self.requests))
+                expect(gallery.locator('a[href*="/p/post0/"]')).to_have_attribute('rel', 'noopener noreferrer')
+
+    def test_both_remote_sources_fail_then_checked_in_snapshot_is_used(self):
+        self.expect_photos(self.open_gallery(None, None, fallback=manifest()), 8)
+        self.assertEqual([url for url in self.requests if url.endswith('instagram.json')],
+                         [prefix + 'instagram.json' for prefix in (PRIMARY, MIRROR, FALLBACK)])
