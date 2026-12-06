@@ -1,0 +1,34 @@
+name: Build budget
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-budget:
+    name: Bundle size and reproducible assets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Toolchain
+        run: |
+          node --version
+          npm --version
+      - run: npm ci
+      - run: npm run lint
+      - name: Build and compare with PR base
+        env:
+          TIMBER_BUILD_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run build
+      - name: Verify checked-in artifacts
+        run: git diff --exit-code -- dist/
