@@ -4,9 +4,8 @@ import { log } from './log.js';
 
 /* global __VERSION__ */
 
-function runModules(modules, page, root) {
+function runModules(modules, root) {
   for (const mod of modules) {
-    if (!mod.pages.includes(page) && !mod.pages.includes('*')) continue;
     try {
       mod.init(root);
     } catch (err) {
@@ -45,7 +44,8 @@ export function start(modules) {
 
     const page = getPageType();
     window.Timber.page = page;
-    runModules(modules, page, document);
+    const active = modules.filter(({ pages }) => pages.includes(page) || pages.includes('*'));
+    runModules(active, document);
     // Show what the loader actually loaded: a tag, or a commit hash when previewing a branch.
     if (window.TimberLoader?.preview) showPreviewBadge(window.TimberLoader.version);
     log.debug('started', window.Timber);
@@ -53,7 +53,7 @@ export function start(modules) {
     // Shoptet swaps or appends page content via AJAX (filters, pagination, load more)
     // — re-run modules. They are idempotent, so initialised elements are skipped.
     for (const event of CONTENT_EVENTS) {
-      document.addEventListener(event, () => runModules(modules, page, document));
+      document.addEventListener(event, () => runModules(active, document));
     }
   };
 

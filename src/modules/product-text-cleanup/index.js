@@ -90,6 +90,30 @@ function stockSpacing(root) {
   }
 }
 
+function cleanUnknownBrands(root) {
+  const { unknownBrand, brandFallback } = TEXTS.auditPreview;
+  for (const element of root.querySelectorAll(SEL.unknownBrand)) {
+    const meta = element.querySelector('meta[itemprop="name"]');
+    if (meta) {
+      if (unknownBrand.test(meta.content.trim())) meta.content = brandFallback;
+      continue;
+    }
+    const value = element.querySelector('.ts-product-meta__value') || element;
+    if (!unknownBrand.test(value.textContent.trim())) continue;
+    value.textContent = brandFallback;
+    // The old /znacka/n-a/ destination is not Timber Store. Keep a plain label,
+    // avoiding an invented manufacturer URL or changes to source/import data.
+    if (element.tagName === 'A') {
+      const span = document.createElement('span');
+      for (const { name, value } of [...element.attributes]) {
+        if (!['href', 'target', 'rel'].includes(name)) span.setAttribute(name, value);
+      }
+      span.append(...element.childNodes);
+      element.replaceWith(span);
+    }
+  }
+}
+
 function cleanProductTexts(root) {
   prepareRecommendations(root);
   stockSpacing(root);
@@ -110,8 +134,13 @@ export default {
   pages: ['*'],
   init(root) {
     cleanProductTexts(root);
+    cleanUnknownBrands(root);
     if (observer || !document.body) return;
-    observer = new MutationObserver(() => cleanProductTexts(document));
+    observer = new MutationObserver((records) => {
+      cleanProductTexts(document);
+      // The old brand observer only listened for structural mutations.
+      if (records.some(({ type }) => type === 'childList')) cleanUnknownBrands(document);
+    });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   },
 };
