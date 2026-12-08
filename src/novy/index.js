@@ -78,7 +78,7 @@ function spusti() {
   var BAN = {
     'uchytky_banner': { t: 'Nábytkové úchytky', p: 'Vyberte si úchytky, ktoré dokonale ladia s vaším nábytkom.', b: 'Pozrieť úchytky', pos: '72% 50%' },
     'vyklopne_zasuvky': { t: 'Výklopné zásuvky', p: 'Elegantné a praktické zásuvky do pracovnej dosky aj nábytku.', b: 'Pozrieť zásuvky', pos: '70% 50%' },
-    'vysuvy_blum': { t: 'Moderné výsuvy', p: 'Spoľahlivé zásuvkové výsuvy pre presný chod a dlhú životnosť nábytku.', b: 'Pozrieť výsuvy', pos: '72% 50%' },
+    'vysuvy_blum': { t: 'Zásuvkové výsuvy Blum', p: 'Spoľahlivé zásuvkové výsuvy pre presný chod a dlhú životnosť nábytku.', b: 'Pozrieť výsuvy', pos: '72% 50%' },
     'nabytkove_zavesy': { t: 'Nábytkové závesy', img: 'b_zavesy' },
     'kuchynske_baterie': { t: 'Kuchynské batérie', img: 'b_baterie' },
     'zasuvkove_vysuvy': { t: 'Zásuvkové výsuvy', img: 'b_vysuvy' },
@@ -88,6 +88,35 @@ function spusti() {
     'skrutky_spax': { t: 'Skrutky SPAX', img: 'b_spax', l: ['Spoľahlivé spojenie bez kompromisov', 'Pohon T-STAR plus', 'Frézovacie rebro'], bg: 'sage' },
     'cistice': { t: 'Čističe na nábytok', img: 'b_cistice', l: ['Dokonalá čistota', 'Ochrana každého povrchu'], bg: 'butter' }
   };
+  /* Banners designed as a layout (photo without any text + live text on top). Coordinates and font
+     sizes are the designer's values on a 1920x600 canvas; CSS scales them with the slider width, so the
+     text sits exactly where the mock-up has it and stays real text (searchable, translatable, sharp).
+     [kind, x, y, font size, html, width?]  kind: h = handwritten line, t = headline, s = sentence, b = button.
+     "do" = last day the slide is shown. */
+  var VIZ = [
+    { img: 'v_darceky', href: '/kineticke-vypinace/', pos: '82% 50%', 'do': '2026-12-24', els: [
+      ['h', 150, 110, 50, 'Vianoce v Timber Store'],
+      ['t', 150, 180, 84, 'Darčeky pre<br><b>domácich majstrov</b>'],
+      ['s', 150, 385, 34, 'olej na drevo, vypínač bez kábla, dubové úchytky', 900],
+      ['b', 150, 460, 30, 'Pozrieť tipy']] },
+    { img: 'v_objednajte', href: '/nabytkove-kovania/', pos: '100% 50%', 'do': '2026-12-18', els: [
+      ['h', 150, 120, 50, 'aby to stihlo pod stromček'],
+      ['t', 150, 190, 92, 'Objednajte<br><b>do 18. 12.</b>'],
+      ['s', 150, 410, 34, 'a balík príde ešte pred Vianocami'],
+      ['b', 150, 480, 30, 'Do obchodu']] },
+    { img: 'v_stolari', href: '/kontakty/', pos: '85% 60%', els: [
+      ['t', 150, 140, 92, 'Nie sme len e-shop.<br><b>Sme stolári.</b>'],
+      ['s', 150, 360, 34, 'Kovanie, ktoré predávame, používame aj vo vlastnej výrobe. Radi poradíme, čo sa osvedčilo.', 760],
+      ['b', 150, 490, 30, 'Napíšte nám']] }
+  ];
+  function vizSlide(v, prvy) {
+    var tag = { h: 'span', t: 'h2', s: 'p', b: 'span' };
+    var els = v.els.map(function (e) {
+      return '<' + tag[e[0]] + ' class="nv-viz__' + e[0] + '" style="--x:' + e[1] + ';--y:' + e[2] + ';--f:' + e[3] + (e[5] ? ';--w:' + e[5] : '') + '">' + e[4] + '</' + tag[e[0]] + '>';
+    }).join('');
+    return '<a class="nv-slide nv-slide--viz' + (prvy ? ' is-on' : '') + '" href="' + v.href + '"><img src="' + ROOT + '/a/' + v.img + '.webp" alt="" width="1920" height="600" style="object-position:' + v.pos + '"' + (prvy ? '' : ' loading="lazy"') + '>' +
+      '<div class="nv-viz">' + els + '</div></a>';
+  }
   function src(img) { return img ? (img.getAttribute('data-src') || img.currentSrc || img.src || '') : ''; }
   function ban(img) { var s = src(img); for (var k in BAN) if (s.indexOf(k) > -1) return BAN[k]; return null; }
   function z(a) { // z pôvodného banera: odkaz, obrázok, nastavenie
@@ -103,12 +132,15 @@ function spusti() {
     var obr = function (d) { return d.c.img ? ROOT + '/a/' + d.c.img + '.webp' : d.src; };
     var nazov = function (d) { return esc(d.c.t || d.alt.replace(/BLACKTEXT/i, '').trim()); };
 
-    var slides = car.map(function (it, i) {
+    var dnes = new Date().toISOString().slice(0, 10);
+    var viz = VIZ.filter(function (v) { return !v['do'] || dnes <= v['do']; });
+    var slides = viz.map(function (v, i) { return vizSlide(v, i === 0); }).join('') + car.map(function (it, i) {
       var d = z(it.querySelector('a') || it);
-      return '<a class="nv-slide' + (i ? '' : ' is-on') + '" href="' + esc(d.href) + '"><img src="' + esc(d.src) + '" alt="" style="object-position:' + (d.c.pos || '70% 50%') + '"' + (i ? ' loading="lazy"' : '') + '>' +
+      return '<a class="nv-slide' + (i || viz.length ? '' : ' is-on') + '" href="' + esc(d.href) + '"><img src="' + esc(d.src) + '" alt="" style="object-position:' + (d.c.pos || '70% 50%') + '"' + (i || viz.length ? ' loading="lazy"' : '') + '>' +
         '<div class="nv-slide__txt"><h2>' + nazov(d) + '</h2>' + (d.c.p ? '<p>' + esc(d.c.p) + '</p>' : '') + '<span class="nv-btn">' + esc(d.c.b || 'Pozrieť ponuku') + ' →</span></div></a>';
     }).join('');
-    var dots = car.length > 1 ? '<div class="nv-dots">' + car.map(function (x, i) { return '<button type="button" aria-label="Snímka ' + (i + 1) + '"' + (i ? '' : ' class="is-on"') + '></button>'; }).join('') + '</div>' : '';
+    var pocet = viz.length + car.length;
+    var dots = pocet > 1 ? '<div class="nv-dots">' + Array.apply(null, Array(pocet)).map(function (x, i) { return '<button type="button" aria-label="Snímka ' + (i + 1) + '"' + (i ? '' : ' class="is-on"') + '></button>'; }).join('') + '</div>' : '';
     var tl = tiles.map(function (a) { var d = z(a); return '<a class="nv-tile" href="' + esc(d.href) + '"><span class="nv-tile__img"><img src="' + esc(obr(d)) + '" alt="" loading="lazy"></span><span class="nv-tile__t">' + nazov(d) + ' <i>→</i></span></a>'; }).join('');
     var pr = function (list) {
       return list.map(function (a) { var d = z(a);
