@@ -393,9 +393,15 @@ function spusti() {
         txt.appendChild(h1);
         if (total) txt.appendChild(el('<div class="nv-hero__sub">' + esc(total.textContent.trim()) + ' produktov v ponuke</div>'));
         if (perex) txt.appendChild(perex);
+        // Subcategory tiles go below the banner. Anything else Shoptet put here (e.g. the source of
+        // "Najpredávanejšie v kategórii") stays in the DOM, hidden, so the shop's own modules still find it.
+        var sub = $('.subcategories', top);
+        var zvysok = [].slice.call(top.children).filter(function (c) { return c !== sub; });
         top.innerHTML = '';
         top.appendChild(txt);
         if (foto) top.appendChild(el('<div class="nv-hero__foto" style="background-image:url(' + ROOT + '/a/' + foto + '.webp)"></div>'));
+        zvysok.forEach(function (c) { c.classList.add('nv-hero__zdroj'); top.appendChild(c); });
+        if (sub) { sub.classList.add('nv-subkat'); top.insertAdjacentElement('afterend', sub); }
       }
       filtreUX();
     }

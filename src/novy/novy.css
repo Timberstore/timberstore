@@ -126,8 +126,39 @@ html.novy .availability, html.novy .products .product .availability span { font-
 .nv-sw:hover, .nv-sw.is-on { box-shadow: 0 0 0 2px var(--ink); }
 
 /* ---------- kategória ---------- */
-html.novy body.type-category .sidebar-left, html.novy body.type-detail .sidebar-left { display: none !important; }
-html.novy body.type-category .content-wrapper-in, html.novy body.type-detail .content-wrapper-in { display: block !important; }
+html.novy body.type-detail .sidebar-left { display: none !important; }
+html.novy body.type-detail .content-wrapper-in { display: block !important; }
+/* Category: the left column stays (category tree, bestsellers, TOP 10, help box), restyled. */
+html.novy .nv-hero__zdroj { display: none !important; }
+html.novy body.type-category .sidebar-left { display: block !important; width: auto !important; max-width: none !important; float: none !important; padding: 0 !important; position: static !important; background: transparent !important; }
+html.novy body.type-category .sidebar-left .sidebar-inner { display: grid; gap: 18px; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+html.novy body.type-category .sidebar-left .sidebar-inner > * { margin: 0 !important; }
+html.novy body.type-category .sidebar-left .box { background: #fff !important; border: 1px solid var(--line) !important; border-radius: 22px !important; box-shadow: none !important; padding: 18px 18px 14px !important; overflow: hidden; }
+html.novy body.type-category .sidebar-left .box .box { border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: transparent !important; }
+html.novy body.type-category .sidebar-left .pageElement__heading { background: transparent !important; color: var(--ink) !important; font: 800 17px/1.2 Archivo, sans-serif !important; letter-spacing: -.01em; text-transform: none !important; padding: 0 0 12px !important; margin: 0 !important; border: 0 !important; min-height: 0 !important; }
+html.novy body.type-category .sidebar-left .pageElement__heading::before, html.novy body.type-category .sidebar-left .pageElement__heading::after { display: none !important; }
+html.novy body.type-category .sidebar-left .pageElement__heading span { color: inherit !important; font: inherit !important; text-transform: none !important; background: transparent !important; padding: 0 !important; }
+html.novy body.type-category .sidebar-left #categories { background: transparent !important; padding: 0 !important; }
+html.novy body.type-category .sidebar-left #categories .categories, html.novy body.type-category .sidebar-left #categories .topic, html.novy body.type-category .sidebar-left #categories ul, html.novy body.type-category .sidebar-left #categories li { background: transparent !important; border: 0 !important; }
+html.novy body.type-category .sidebar-left #categories a { color: var(--ink2) !important; font: 500 14.5px/1.3 Inter, sans-serif !important; text-decoration: none !important; border-radius: 10px; }
+html.novy body.type-category .sidebar-left #categories .topic > a { color: var(--ink) !important; font-weight: 600 !important; }
+html.novy body.type-category .sidebar-left #categories a:hover { color: var(--accent) !important; }
+html.novy body.type-category .sidebar-left #categories .topic.active, html.novy body.type-category .sidebar-left #categories .topic.active > a { background: var(--clay) !important; color: var(--ink) !important; border-radius: 12px; }
+html.novy body.type-category .sidebar-left #categories li.active > a { color: var(--ink) !important; font-weight: 700 !important; }
+html.novy body.type-category .sidebar-left .top-products a, html.novy body.type-category .sidebar-left .top-products .top-products-name { color: var(--ink) !important; font-family: Inter, sans-serif !important; }
+html.novy body.type-category .sidebar-left .box-support, html.novy body.type-category .sidebar-left .banner { border-radius: 22px !important; overflow: hidden; }
+@media (min-width: 1200px) {
+  html.novy body.type-category .content-wrapper-in { display: grid !important; grid-template-columns: 292px minmax(0, 1fr); gap: 28px; align-items: start; }
+  html.novy body.type-category .sidebar-left { grid-column: 1; grid-row: 1; margin: 6px 0 0 !important; }
+  html.novy body.type-category main.content { grid-column: 2; grid-row: 1; min-width: 0; }
+}
+@media (max-width: 1199px) {
+  html.novy body.type-category .content-wrapper-in { display: flex !important; flex-direction: column; }
+  html.novy body.type-category main.content { order: 1; }
+  html.novy body.type-category .sidebar-left { order: 2; margin: 28px 0 0 !important; }
+  html.novy body.type-category .sidebar-left .box-categories { display: none !important; }
+}
+html.novy .nv-subkat { margin-top: 0 !important; }
 html.novy body.type-category main.content, html.novy body.type-detail main.content { width: 100% !important; max-width: none !important; float: none !important; margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; flex: 1 1 auto !important; }
 html.novy .breadcrumbs, html.novy .breadcrumbs a, html.novy .breadcrumbs span { color: #8a7a6c !important; background: transparent !important; font-size: 13px !important; }
 
@@ -564,4 +595,21 @@ body.nv-loading::before { content: ''; position: fixed; left: 0; top: 0; height:
   .nv-fab.is-on { transform: translate(-50%, 0); }
   html.demo .nv-fab { bottom: 84px; }
   html.demo .nv-demo.is-hidden ~ .nv-fab { bottom: 18px; }
+}
+
+/* ---------- category page with the left column back (8 Dec 2026) ---------- */
+@media (min-width: 1200px) {
+  /* next to the 292px column a card needs ~300px for the price row, so three per row */
+  html.novy body.type-category #products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+html.novy .subcategories a .image { flex: 0 0 56px; margin: 0 !important; display: flex; align-items: center; justify-content: center; }
+html.novy .subcategories a .text { flex: 1 1 auto; min-width: 0; text-align: left !important; padding: 0 14px 0 0 !important; margin: 0 !important; line-height: 1.25 !important; }
+html.novy body.type-category .sidebar-left .box-support { background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+@media (max-width: 767px) {
+  html.novy .subcategories { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; margin-bottom: 18px !important; }
+  html.novy .subcategories a { flex-direction: row !important; align-items: center !important; padding: 8px 10px !important; gap: 8px; font-size: 13px !important; min-height: 58px; border-radius: 14px !important; }
+  html.novy .subcategories a .image { flex: 0 0 38px; height: auto !important; }
+  html.novy .subcategories img { max-height: 36px; max-width: 38px; }
+  html.novy .subcategories a .text { padding: 0 !important; }
+  html.novy .subcategories a::after, html.novy .subcategories a::before { display: none !important; }
 }
