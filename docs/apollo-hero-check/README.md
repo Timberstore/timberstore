@@ -65,3 +65,7 @@ Doplňujúci pár pri každej šírke odložil interakciu vyhľadávania, kým p
 | 1440 | 2,50 → 2,62 s | 1,96 → 1,55 s | 400 → 440 ms / 40 → 40 ms |
 
 Ide o jednotlivé páry, preto časové rozdiely neurčujú čistý účinok odstránenia. Jednoznačne merateľné zostáva odstránenie vendor požiadaviek a bajtov. Chyby JavaScriptu v týchto behoch boli 0 → 0.
+
+## Nadväzujúca fáza CODEX-CLARITY-004
+
+[Porovnanie geometrie, normalizovaného HTML a odloženia jednej inštancie](phase-004/README.md) dopĺňa dôkazy o internom texte, susedných blokoch a neskorej zmene rozmerov pri odložení. [Podklad pre autora Apollo](phase-004/VENDOR.md) opisuje potrebnú zmenu šablóny a akceptáciu.

@@ -1,0 +1,19 @@
+width,variant,repeat,lcp_ms,cls,search_max_ms,startup_longest_task_ms,carousel_and_quantity_max_ms,defer_ms,quantity_controls,carousel_next,qty_delta,js_errors,caption_before,caption_color_before,caption_color_after,marker_alts_before,marker_alts_after,products3_height_before_observer,products3_height_after_observer
+390,base,1,5748,0.8811,152,1510,80,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,548,548
+768,base,1,6928,0.0175,72,2173,288,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,547,547
+1440,base,1,7004,0.0101,80,2293,208,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,594,594
+390,markup,1,5192,0.6285,192,1483,296,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY,"rgb(41, 41, 41)","rgb(41, 41, 41)",0,0,548,548
+768,markup,1,5176,0.0175,248,1046,192,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY,"rgb(41, 41, 41)","rgb(41, 41, 41)",0,0,547,547
+1440,markup,1,4832,0.0101,200,1229,184,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY,"rgb(41, 41, 41)","rgb(41, 41, 41)",0,0,594,594
+390,defer,1,5876,0.6285,48,2361,144,4956,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,503,548
+768,defer,1,4428,0.0175,344,721,176,5032,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,767,547
+1440,defer,1,5456,0.0101,424,1099,232,5787,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,1335,594
+390,base,2,5860,0.6285,112,2133,136,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,548,548
+768,base,2,5744,0.0175,208,1438,216,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,547,547
+1440,base,2,5100,0.0101,96,1319,168,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,594,594
+390,markup,2,5900,0.6285,152,1790,168,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY,"rgb(41, 41, 41)","rgb(41, 41, 41)",0,0,548,548
+768,markup,2,5008,0.0175,360,1547,272,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY,"rgb(41, 41, 41)","rgb(41, 41, 41)",0,0,547,547
+1440,markup,2,5148,0.0101,448,961,200,,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY,"rgb(41, 41, 41)","rgb(41, 41, 41)",0,0,594,594
+390,defer,2,6424,0.6285,88,2512,168,6148,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,503,548
+768,defer,2,5992,0.0175,352,2003,120,5044,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,767,547
+1440,defer,2,5244,0.0101,264,1008,104,4696,32,passed,1 → 2,0,NÁBYTKOVÉ ÚCHYTKY BLACKTEXT,"rgb(255, 255, 255)","rgb(41, 41, 41)",1,1,1335,594
