@@ -527,7 +527,7 @@ function spusti() {
         var skDelene = skTu > 0 && skTu < skSpolu && !!skLab && /skladom/i.test(skLab.textContent);
         var LEHOTA = 'spravidla do 5 pracovných dní'; // the shop's own wording for the central warehouse
         var skBlok = el('<div class="nv-sklady">' + (skDelene ?
-          '<div class="nv-sklady__r is-tu"><span><b>' + skTu + ' ks</b> u nás v Dolnom Hričove</span><small>odosielame hneď</small></div>' +
+          '<div class="nv-sklady__r is-tu"><span><b>' + skTu + ' ks</b> skladom</span><small>odosielame hneď</small></div>' +
           '<div class="nv-sklady__r"><span><b>' + (skSpolu - skTu) + ' ks</b> v centrálnom sklade</span><small>expedujeme ' + LEHOTA + '</small></div>' : '') +
           '<p class="nv-sklady__msg" hidden></p></div>');
         var skKam = skMnoz.closest('.add-to-cart');
@@ -537,7 +537,7 @@ function spusti() {
         var skPrepocet = function () {
           var n = parseInt(skMnoz.value, 10) || 1, viac = n > skSpolu, neskor = skDelene && n > skTu && !viac;
           var t = viac ? 'Na sklade je spolu ' + skSpolu + ' ks, viac sa teraz objednať nedá.'
-            : neskor ? skTu + ' ks máme u nás, ' + (n - skTu) + ' ks príde z centrálneho skladu. Celú objednávku odošleme naraz, ' + LEHOTA + '.' : '';
+            : neskor ? skTu + ' ks máme skladom, ' + (n - skTu) + ' ks príde z centrálneho skladu. Celú objednávku odošleme naraz, ' + LEHOTA + '.' : '';
           skMsg.textContent = t;
           skMsg.hidden = !t;
           skMsg.classList.toggle('is-err', viac);
