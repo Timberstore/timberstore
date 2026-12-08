@@ -167,7 +167,9 @@ function spusti() {
         return '<a class="nv-promo nv-bg-' + (d.c.bg || 'sand') + '" href="' + esc(d.href) + '"><span class="nv-promo__img"><img src="' + esc(obr(d)) + '" alt="" loading="lazy"></span>' +
           '<span class="nv-promo__txt"><b>' + nazov(d) + '</b>' + (d.c.l ? '<ul>' + d.c.l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '<span class="nv-btn nv-btn--sm">Pozrieť →</span></span></a>'; }).join('');
     };
-    var box = $('.homepage-box.before-carousel') || $('.banners-benefits-block');
+    // Desktop HTML wraps the carousel in .homepage-box.before-carousel. A mobile user agent gets the bare
+    // .banners-row instead, and .banners-benefits-block is only built later by a script.
+    var box = $('.homepage-box.before-carousel') || $('.row.banners-row') || $('.banners-benefits-block');
     if (!box) return;
     box.insertAdjacentElement('beforebegin', el('<div class="container nv-home">' +
       (slides ? '<div class="nv-slider">' + slides + dots + '</div>' : '') +

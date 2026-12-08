@@ -389,6 +389,8 @@ html.novy body a.btn.cart-count * { color: #fff !important; }
 
 /* ---------- úvod: nové banery ---------- */
 html.novy body.nv-home-ok .homepage-box.before-carousel,
+html.novy body.nv-home-ok.in-index .row.banners-row,
+html.novy body.nv-home-ok.in-index .footer-banners,
 html.novy body.nv-home-ok .banners-benefits-block .footer-banners,
 html.novy body.nv-home-ok .next-to-carousel-banners,
 html.novy body.nv-home-ok .middle-banners-wrapper .body-banners { display: none !important; }
@@ -652,3 +654,5 @@ html.novy body.type-category .sidebar-left .box-support { background: transparen
 .nv-mini__card p.nv-viz__s { font-family: Archivo, sans-serif !important; font-weight: 500; line-height: 1.3 !important; color: #3b2a20 !important; font-size: max(calc(var(--f) / 7.5 * 1cqw), 12.5px) !important; }
 .nv-mini__card .nv-viz > .nv-viz__p { padding: .36em .86em; border-radius: 999px; border: .09em solid #3b2a20; background: rgba(255, 252, 246, .55); color: #3b2a20; font-family: Archivo, sans-serif; font-weight: 600; line-height: 1.2; font-size: max(calc(var(--f) / 7.5 * 1cqw), 13px) !important; }
 @media (max-width: 639px) { .nv-mini { grid-template-columns: 1fr; gap: 10px; } }
+/* mobile HTML nests our home block inside the page container: no second side padding */
+@media (max-width: 991px) { html.novy main .nv-home.container { padding-left: 0 !important; padding-right: 0 !important; width: auto !important; max-width: none !important; } }
