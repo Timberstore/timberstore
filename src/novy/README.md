@@ -1,0 +1,41 @@
+# Redesign layer ("novy") — preview only
+
+A visual layer on top of the current Shoptet template + this repo's bundle. It changes how pages look
+and adds a new filter UI in categories. Products, prices, stock, sorting, filter values and the cart
+stay Shoptet's: the layer only restyles and re-arranges what Shoptet renders.
+
+Demo of the same layer on a read-only copy of the shop: https://timberstore-novy.vercel.app
+(filter comparison: https://timberstore-novy.vercel.app/_novy/porovnanie.html).
+
+## How it is switched on
+
+- Everything in `novy.css` is scoped under `html.novy`.
+- `index.js` adds that class only when
+  - the bundle was loaded through the loader's preview (`?ts_preview=<commit or rc tag>`), or
+  - the visitor has the cookie `ts_novy=1` (set by `?novy=1`, cleared by `?novy=0`).
+- A normal production load (tag in `PROD`) without that cookie does nothing.
+- Inside a preview, `?novy=0` shows today's look with the same bundle, `?novy=1` turns the layer back on.
+- The bar at the bottom ("Dnešný vzhľad") leaves the preview via `?ts_preview=off`.
+
+## Files
+
+- `index.js` — homepage banners as HTML, category hero, filter UI (`filtreUX`), product detail extras.
+  Generated from the demo source; edit there first, then port.
+- `novy.css` — the look. `preview.css` — spacing for the preview bar and badge.
+- `a/*.webp` — images used by the layer, served from the same commit through jsDelivr.
+
+## The filter
+
+- Reads Shoptet's own filter form (`#filters`): options, counts and each option's `data-url`.
+- Every choice is Shoptet's own URL (GET), so counts, stock and sorting are exactly Shoptet's.
+- Quick rows for "Rozteč" and "Farba" look for those words in the parameter name.
+- The panel ("Všetky filtre") recounts by fetching the same Shoptet page before the visitor confirms.
+
+## Not done yet (before this could go to `main`)
+
+- Does not follow the module contract (`export default { name, pages, init }`), selectors and Slovak
+  texts are inline, CSS uses the `nv-` prefix and literal colours instead of `--ts-*` tokens.
+- Over the size budget when added on top of the existing bundle: it has to replace existing
+  overrides, not sit next to them.
+- No Trello card code, no CHANGELOG entry, no Safari/iPhone check.
+- Loads Archivo and Inter from Google Fonts.

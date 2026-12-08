@@ -1,4 +1,6 @@
 import './legacy/timber-menu-guard.js';
+// Redesign preview layer: evaluated first (as in the demo), does nothing unless previewed. See src/novy/README.md.
+import './novy/index.js';
 import auditPreview from './modules/audit-preview/index.js';
 import socialIcons from './modules/social-icons/index.js';
 import { start } from './core/index.js';

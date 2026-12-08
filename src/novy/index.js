@@ -1,0 +1,492 @@
+/* eslint-disable */
+/* Timber Store – redesign layer ("novy"), preview only.
+   Source of truth for the look: the demo at timberstore-novy.vercel.app (same CSS/JS).
+   Everything is scoped under html.novy. The class is added only when this bundle is loaded
+   through the loader's preview (?ts_preview=<commit>), or with ?novy=1 (cookie ts_novy).
+   A production (tagged) load without that cookie does nothing.
+   Not yet in the repo's module contract (selectors/texts inline) – see src/novy/README.md. */
+var html = document.documentElement;
+var me = document.currentScript && document.currentScript.src;
+var loader = window.TimberLoader || {};
+// Images are served from the same commit as the bundle (jsDelivr), so a preview is self-contained.
+var ROOT = me && /\/dist\/timber\.min\.js/.test(me)
+  ? me.replace(/\/dist\/timber\.min\.js.*$/, '/src/novy')
+  : 'https://cdn.jsdelivr.net/gh/Timberstore/timberstore@' + (loader.version || 'main') + '/src/novy';
+var cookie = function (n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? m[1] : ''; };
+var zapnute = (function () {
+  var q = location.search.match(/[?&]novy=([01])/);
+  if (q) document.cookie = 'ts_novy=' + q[1] + '; max-age=604800; path=/';
+  var c = cookie('ts_novy');
+  if (c === '0') return false; // ?novy=0 = today's look inside the preview
+  return !!loader.preview || c === '1';
+})();
+if (zapnute) html.classList.add('novy');
+
+function spusti() {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+  var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cesta = function (u) { return String(u || '').replace(/^https?:\/\/www\.timberstore\.sk/, ''); };
+  var eur = function (n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
+  var body = document.body;
+  var ma = function (c) { return body.classList.contains(c); };
+
+  /* ---------- filtre zo Shoptetu: hodnoty + URL ---------- */
+  function filtre(nazov) {
+    var sec = $$('.filter-section-parametric').filter(function (s) { var h = $('h4', s); return h && h.textContent.indexOf(nazov) > -1; })[0];
+    if (!sec) return [];
+    return $$('input[data-url]', sec).map(function (i) {
+      var c = i.nextElementSibling && $('.filter-count', i.nextElementSibling);
+      return { v: i.value, url: cesta(i.getAttribute('data-url')), n: c ? +c.textContent : 0, on: i.checked };
+    });
+  }
+  var FARBY = { 'Čierna': '#1f1b18', 'Biela': '#f4f1ea', 'Strieborný': '#c9ccd0', 'Zlatá': '#d2b16a', 'Starozlatá': '#a98a4a', 'Staromeď': '#8a5537',
+    'Medená': '#b5714a', 'Bronzová': '#8c6a3f', 'Hnedá': '#6b4a33', 'Dub': '#c8a878', 'Orech': '#7a5233', 'Chróm': '#e3e6e9', 'Sivá': '#8d8f91',
+    'Nikel tmavý': '#55565a', 'Béžová champagne': '#d9c3a0', 'Béžová': '#dccbb0', 'Nerez': '#bfc3c6', 'Imitácia nehrdzavejúcej ocele': '#b8bcbf',
+    'Starobronz': '#6f5636', 'Starocín': '#77787a', 'Ružová': '#e7b7b4', 'Zelená': '#6f8a6a', 'Modrá': '#4e6a8c', 'Jaseň': '#d8c29c' };
+
+  function chipsRoztec(items, max) {
+    return items.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, max || 8).sort(function (a, b) { return a.v - b.v; })
+      .map(function (x) { return '<a class="nv-chip' + (x.on ? ' is-on' : '') + '" href="' + x.url + '">' + esc(x.v) + ' mm <small>' + x.n + '</small></a>'; }).join('');
+  }
+  function swatches(items, max) {
+    return items.filter(function (x) { return FARBY[x.v]; }).sort(function (a, b) { return b.n - a.n; }).slice(0, max || 10)
+      .map(function (x) { return '<a class="nv-sw' + (x.on ? ' is-on' : '') + '" title="' + esc(x.v) + ' (' + x.n + ')" href="' + x.url + '" style="background:' + FARBY[x.v] + '"></a>'; }).join('');
+  }
+
+  /* timber.js (v0.7.7) skladá karty, panel na detaile a kategórie až po načítaní – počkáme naň (max 5 s). */
+  function cakaj(fn) {
+    var t0 = Date.now();
+    (function skus() {
+      var hotovo = $('.ts-product-detail-panel') || $('.timber-categories-banner') || $('.product.ts-card');
+      if (hotovo || Date.now() - t0 > 5000) setTimeout(fn, 50); else setTimeout(skus, 80);
+    })();
+  }
+
+  // Fotky do bannera kategórie (kde fotka nie je, banner je len textový).
+  // b_* sú výrezy z banerov, ktoré už e-shop má (len časť s produktom, bez vpáleného textu).
+  var FOTO = { 'uchytky': 'f_kuchyna_cub', 'knopky': 'f_kuchyna_cub', 'zapustne-uchytky': 'f_kuchyna_cub', 'uchytky-a-vesiaky': 'f_kuchyna_cub',
+    'nabytkove-zavesy-panty': 'b_zavesy', 'nabytkove-kovania': 'b_zavesy', 'baterie': 'b_baterie', 'drezy-a-baterie': 'b_baterie',
+    'zasuvkove-vysuvy': 'b_vysuvy', 'vyklopne-mechanizmy': 'b_vyklopne', 'vyklopy-a-sklopy': 'b_vyklopne', 'kineticke-vypinace': 'b_kineticke',
+    'led-pasiky': 'b_led', 'svetla': 'b_led', 'spax': 'b_spax', 'spojovaci-material': 'b_spax', 'cistice': 'b_cistice', 'chemia': 'b_cistice' };
+
+  /* ---------- úvod: banery v novom štýle ----------
+     Banery ostávajú v administrácii Shoptetu (odkazy a fotky sa berú z nich). Mení sa len zobrazenie:
+     text je živý (písmo webu), nie vpálený v obrázku, a na mobile ide fotka nad text, takže sa nič neoreže.
+     Pri baneroch s vpáleným textom sa použije výrez s produktom; nové banery stačí nahrávať ako čisté fotky. */
+  var BAN = {
+    'uchytky_banner': { t: 'Nábytkové úchytky', p: 'Vyberte si úchytky, ktoré dokonale ladia s vaším nábytkom.', b: 'Pozrieť úchytky', pos: '72% 50%' },
+    'vyklopne_zasuvky': { t: 'Výklopné zásuvky', p: 'Elegantné a praktické zásuvky do pracovnej dosky aj nábytku.', b: 'Pozrieť zásuvky', pos: '70% 50%' },
+    'vysuvy_blum': { t: 'Moderné výsuvy', p: 'Spoľahlivé zásuvkové výsuvy pre presný chod a dlhú životnosť nábytku.', b: 'Pozrieť výsuvy', pos: '72% 50%' },
+    'nabytkove_zavesy': { t: 'Nábytkové závesy', img: 'b_zavesy' },
+    'kuchynske_baterie': { t: 'Kuchynské batérie', img: 'b_baterie' },
+    'zasuvkove_vysuvy': { t: 'Zásuvkové výsuvy', img: 'b_vysuvy' },
+    'vyklopne_mechanizmy': { t: 'Výklopné mechanizmy', img: 'b_vyklopne' },
+    'kineticke_vypinace': { t: 'Kinetické vypínače', img: 'b_kineticke', l: ['Bez potreby elektrickej energie', 'Jednoduché a spoľahlivé', 'Moderný dizajn'], bg: 'clay' },
+    'led_pasy': { t: 'LED pásiky', img: 'b_led', l: ['Teplé, studené aj RGB svetlo', 'COB technológia pre rovnomerné osvetlenie', 'Ľahká inštalácia'], bg: 'sand' },
+    'skrutky_spax': { t: 'Skrutky SPAX', img: 'b_spax', l: ['Spoľahlivé spojenie bez kompromisov', 'Pohon T-STAR plus', 'Frézovacie rebro'], bg: 'sage' },
+    'cistice': { t: 'Čističe na nábytok', img: 'b_cistice', l: ['Dokonalá čistota', 'Ochrana každého povrchu'], bg: 'butter' }
+  };
+  function src(img) { return img ? (img.getAttribute('data-src') || img.currentSrc || img.src || '') : ''; }
+  function ban(img) { var s = src(img); for (var k in BAN) if (s.indexOf(k) > -1) return BAN[k]; return null; }
+  function z(a) { // z pôvodného banera: odkaz, obrázok, nastavenie
+    var im = a && a.querySelector('img'); var b = ban(im) || {};
+    return { href: a ? a.getAttribute('href') : '#', src: src(im), alt: im ? im.alt : '', c: b };
+  }
+  function domov() {
+    var car = $$('#carousel .item, .carousel .item');
+    var tiles = $$('.footer-banners .footer-banner a');
+    var promo = $$('.next-to-carousel-banners .banner-wrapper a');
+    var promo2 = $$('.middle-banners-wrapper .body-banners a');
+    if (!car.length && !tiles.length) return;
+    var obr = function (d) { return d.c.img ? ROOT + '/a/' + d.c.img + '.webp' : d.src; };
+    var nazov = function (d) { return esc(d.c.t || d.alt.replace(/BLACKTEXT/i, '').trim()); };
+
+    var slides = car.map(function (it, i) {
+      var d = z(it.querySelector('a') || it);
+      return '<a class="nv-slide' + (i ? '' : ' is-on') + '" href="' + esc(d.href) + '"><img src="' + esc(d.src) + '" alt="" style="object-position:' + (d.c.pos || '70% 50%') + '"' + (i ? ' loading="lazy"' : '') + '>' +
+        '<div class="nv-slide__txt"><h2>' + nazov(d) + '</h2>' + (d.c.p ? '<p>' + esc(d.c.p) + '</p>' : '') + '<span class="nv-btn">' + esc(d.c.b || 'Pozrieť ponuku') + ' →</span></div></a>';
+    }).join('');
+    var dots = car.length > 1 ? '<div class="nv-dots">' + car.map(function (x, i) { return '<button type="button" aria-label="Snímka ' + (i + 1) + '"' + (i ? '' : ' class="is-on"') + '></button>'; }).join('') + '</div>' : '';
+    var tl = tiles.map(function (a) { var d = z(a); return '<a class="nv-tile" href="' + esc(d.href) + '"><span class="nv-tile__img"><img src="' + esc(obr(d)) + '" alt="" loading="lazy"></span><span class="nv-tile__t">' + nazov(d) + ' <i>→</i></span></a>'; }).join('');
+    var pr = function (list) {
+      return list.map(function (a) { var d = z(a);
+        return '<a class="nv-promo nv-bg-' + (d.c.bg || 'sand') + '" href="' + esc(d.href) + '"><span class="nv-promo__img"><img src="' + esc(obr(d)) + '" alt="" loading="lazy"></span>' +
+          '<span class="nv-promo__txt"><b>' + nazov(d) + '</b>' + (d.c.l ? '<ul>' + d.c.l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '<span class="nv-btn nv-btn--sm">Pozrieť →</span></span></a>'; }).join('');
+    };
+    var box = $('.homepage-box.before-carousel') || $('.banners-benefits-block');
+    if (!box) return;
+    box.insertAdjacentElement('beforebegin', el('<div class="container nv-home">' +
+      (slides ? '<div class="nv-slider">' + slides + dots + '</div>' : '') +
+      (tl ? '<div class="nv-tiles">' + tl + '</div>' : '') +
+      (promo.length ? '<div class="nv-promos">' + pr(promo) + '</div>' : '') + '</div>'));
+
+    var mid = $('.middle-banners-wrapper .container');
+    if (promo2.length && mid) mid.insertAdjacentElement('afterbegin', el('<div class="nv-promos">' + pr(promo2) + '</div>'));
+    body.classList.add('nv-home-ok');
+
+    // slider: prelínanie každých 6 s, bodky, potiahnutie prstom
+    var S = $$('.nv-slide'), D = $$('.nv-dots button'), k = 0, tm;
+    var ukaz = function (n) { k = (n + S.length) % S.length; S.forEach(function (s, i) { s.classList.toggle('is-on', i === k); }); D.forEach(function (b, i) { b.classList.toggle('is-on', i === k); }); };
+    var auto = function () { clearInterval(tm); if (S.length > 1) tm = setInterval(function () { ukaz(k + 1); }, 6000); };
+    D.forEach(function (b, i) { b.addEventListener('click', function () { ukaz(i); auto(); }); });
+    var sl = $('.nv-slider'), x0 = null;
+    if (sl) {
+      sl.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      sl.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { ukaz(k + (dx < 0 ? 1 : -1)); auto(); } x0 = null; });
+    }
+    auto();
+  }
+  if (ma('in-index')) domov();
+
+  /* ---------- FILTRE v kategórii ----------
+     Dáta aj logika ostávajú Shoptetu: každá voľba je jeho vlastná adresa (data-url), počty sú jeho.
+     Mení sa len to, čo zákazník vidí: rozteč a farba hore, aktívne voľby s krížikom,
+     zvyšok v paneli (na mobile zdola) s počtom „Zobraziť N produktov“, ktorý sa prepočíta pred potvrdením.
+     Prečo: v GA4 (1. 9.–3. 12. 2026) mali stránky rozteče /128/, /96/ 0 zobrazení, kým zoznam Úchytiek
+     ľudia listovali po stranách (749 zobrazení 1. strany, ~600 ďalších strán, až po 48. stranu). */
+  var nf = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+  function citaj(d) {
+    var data = { total: null, sek: [], min: null, max: null, reset: '' };
+    var cl = d.querySelector('#clear-filters a'); if (cl) data.reset = cesta(cl.getAttribute('href'));
+    var t = d.querySelector('.filter-total-count strong, .listItemsTotal strong');
+    if (t) data.total = +t.textContent.replace(/\D/g, '');
+    var cmin = d.querySelector('#categoryMinValue'), cmax = d.querySelector('#categoryMaxValue');
+    if (cmin && cmax) { data.min = +cmin.textContent; data.max = +cmax.textContent; }
+    $$('.filter-section', d).forEach(function (s) {
+      var inp = $$('input[data-url]', s);
+      if (!inp.length) return;
+      var h = $('h4', s), meno = h ? h.textContent.trim() : 'Dostupnosť';
+      var opt = inp.map(function (i) {
+        var lab = i.nextElementSibling, c = lab && $('.filter-count', lab);
+        var kl = lab && lab.cloneNode(true); if (kl) $$('.filter-count', kl).forEach(function (x) { x.remove(); });
+        var v = kl ? kl.textContent.replace(/\s+/g, ' ').trim() : i.value;
+        return { id: i.id, v: v, n: c ? +c.textContent.replace(/\D/g, '') : 0, on: i.checked, url: cesta(i.getAttribute('data-url')) };
+      });
+      var typ = /Rozteč/i.test(meno) ? 'roz' : /^Farba/i.test(meno) ? 'far' : (s.classList.contains('filter-section-boolean') || !h) ? 'dost' :
+        (s.classList.contains('filter-section-manufacturer') || s.classList.contains('filter-section-button') || /Značk|Výrobc/i.test(meno)) ? 'zn' : 'ine';
+      if (typ === 'dost') opt = opt.filter(function (o) { return o.on || (o.n > 0 && o.n !== data.total); });
+      if (typ === 'roz') opt.sort(function (a, b) { return parseFloat(a.v) - parseFloat(b.v); });
+      else if (typ !== 'dost') opt.sort(function (a, b) { return b.on - a.on || b.n - a.n; });
+      if (opt.length > 1 || opt.some(function (o) { return o.on; }) || (typ === 'dost' && opt.length)) data.sek.push({ meno: meno, typ: typ, opt: opt });
+    });
+    var poradie = { roz: 0, far: 1, dost: 2, ine: 3, zn: 4 };
+    data.sek.sort(function (a, b) { return poradie[a.typ] - poradie[b.typ]; });
+    return data;
+  }
+  // cena ide cez GET parametre priceMin/priceMax (Shoptet ich drží aj v ostatných adresách filtra)
+  function sCenou(url, od, po) {
+    var u = new URL(url, location.origin);
+    u.searchParams.delete('priceMin'); u.searchParams.delete('priceMax');
+    if (od != null) { u.searchParams.set('priceMin', od); u.searchParams.set('priceMax', po); }
+    return u.pathname + u.search;
+  }
+  function pasma(min, max) {
+    var hr = [0, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 100000], out = [];
+    for (var i = 0; i < hr.length - 1; i++) {
+      var a = Math.max(hr[i], Math.floor(min || 0)), b = Math.min(hr[i + 1], Math.ceil(max || 0));
+      if (b > a && hr[i + 1] > min && hr[i] < max) out.push([a, b]);
+    }
+    return out.slice(0, 6);
+  }
+  var cenaTxt = function (p) { return p[0] <= 0 ? 'do ' + p[1] + ' €' : p[0] + '–' + p[1] + ' €'; };
+
+  function chip(o, typ, extra) {
+    var dis = !o.on && !o.n;
+    var sw = typ === 'far' ? '<i class="nv-dot" style="background:' + (FARBY[o.v] || '#d8cfc2') + '"></i>' : '';
+    var v = typ === 'roz' ? esc(o.v) + '<span class="nv-u"> mm</span>' : esc(o.v);
+    return '<a class="nv-c' + (o.on ? ' is-on' : '') + (dis ? ' is-off' : '') + (extra || '') + '" href="' + esc(o.url) + '" data-url="' + esc(o.url) + '"' + (dis ? ' aria-disabled="true" tabindex="-1"' : '') + '>' +
+      sw + '<span>' + v + '</span>' + (o.on ? '<b class="nv-x" aria-hidden="true">×</b>' : '<small>' + nf(o.n) + '</small>') + '</a>';
+  }
+  function aktivne(data, url) {
+    var a = [];
+    data.sek.forEach(function (s) { s.opt.forEach(function (o) { if (o.on) a.push({ t: (s.typ === 'roz' ? o.v + ' mm' : o.v), url: o.url }); }); });
+    var u = new URL(url, location.origin), pm = u.searchParams.get('priceMin');
+    if (pm != null) a.push({ t: cenaTxt([+pm, +u.searchParams.get('priceMax')]), url: sCenou(url) });
+    return a;
+  }
+
+  var escFn = null;
+  function filtreUX() {
+    if ($('.nv-fx') || !$('#filters')) return;
+    var data = citaj(document);
+    if (!data.sek.length) return;
+    var tu = location.pathname + location.search;
+    var bezFiltra = !aktivne(data, tu).length;
+    if (bezFiltra && !/^\/\d+\/$/.test(location.pathname)) sessionStorage.setItem('nv_kat', location.pathname);
+    var zaklad = data.reset || sessionStorage.getItem('nv_kat') || location.pathname;
+    var mob = function () { return innerWidth < 768; };
+
+    var roz = data.sek.filter(function (s) { return s.typ === 'roz'; })[0];
+    var far = data.sek.filter(function (s) { return s.typ === 'far'; })[0];
+    var dost = data.sek.filter(function (s) { return s.typ === 'dost'; })[0];
+    var skladom = dost && dost.opt.filter(function (o) { return /^Skladom/i.test(o.v); })[0];
+    var akt = aktivne(data, tu);
+
+    // rýchla rozteč: najčastejšie hodnoty (podľa počtu), zoradené podľa veľkosti
+    var top = function (s, k) {
+      var on = s.opt.filter(function (o) { return o.on; });
+      var rest = s.opt.filter(function (o) { return !o.on; }).slice().sort(function (a, b) { return b.n - a.n; }).slice(0, Math.max(0, k - on.length));
+      var vyber = on.concat(rest);
+      if (s.typ === 'roz') vyber.sort(function (a, b) { return parseFloat(a.v) - parseFloat(b.v); });
+      return vyber;
+    };
+    var riadok = function (s, k, lbl, help) {
+      var v = top(s, k), viac = s.opt.length - v.length;
+      return '<div class="nv-fx__row nv-fx__row--' + s.typ + '"><span class="nv-fx__lbl">' + lbl + '</span><div class="nv-fx__opts">' +
+        v.map(function (o) { return chip(o, s.typ); }).join('') +
+        (viac > 0 ? '<button type="button" class="nv-c nv-c--more" data-open="' + s.typ + '">+ ' + viac + ' ďalších</button>' : '') + '</div>' +
+        (help ? '<button type="button" class="nv-fx__help" aria-expanded="false">Ako zmerať rozteč?</button>' : '') + '</div>';
+    };
+    var ostatne = data.sek.filter(function (s) { return s.typ !== 'roz' && s.typ !== 'far' && s.typ !== 'dost'; });
+    var pill = function (s) {
+      var n = s.opt.filter(function (o) { return o.on; }).length;
+      return '<button type="button" class="nv-pill' + (n ? ' is-on' : '') + '" data-open="' + esc(s.meno) + '">' + esc(s.meno.replace(/ úchytiek$/, '')) + (n ? ' · ' + n : '') + ' <i>▾</i></button>';
+    };
+    var cenaOn = new URL(tu, location.origin).searchParams.get('priceMin') != null;
+    var spolu = akt.length;
+
+    var markup = '<section class="nv-fx" aria-label="Filtre">' +
+      (roz ? riadok(roz, 8, 'Rozteč', true) : '') +
+      (roz ? '<div class="nv-fx__meter" hidden><img src="' + ROOT + '/a/s_meter.webp" alt=""><p><b>Rozteč = vzdialenosť medzi stredmi dvoch skrutiek.</b> Pri výmene zmerajte starú úchytku (najčastejšie 96, 128 alebo 160 mm) a vyberte rovnakú rozteč – nové diery netreba vŕtať.</p></div>' : '') +
+      (far ? riadok(far, mob() ? 6 : 7, 'Farba') : '') +
+      '<div class="nv-fx__bar">' +
+        (skladom ? '<a class="nv-pill nv-pill--tgl' + (skladom.on ? ' is-on' : '') + '" href="' + esc(skladom.url) + '" data-url="' + esc(skladom.url) + '"><i class="nv-tgl"></i>Len skladom <small>' + nf(skladom.n) + '</small></a>' : '') +
+        ostatne.map(pill).join('') +
+        (data.min != null ? '<button type="button" class="nv-pill' + (cenaOn ? ' is-on' : '') + '" data-open="cena">Cena <i>▾</i></button>' : '') +
+        '<button type="button" class="nv-pill nv-pill--all" data-open="">Všetky filtre' + (spolu ? ' · ' + spolu : '') + '</button>' +
+        '<span class="nv-fx__cnt"><b>' + nf(data.total || 0) + '</b> produktov</span>' +
+      '</div>' +
+      (akt.length ? '<div class="nv-fx__akt">' + akt.map(function (a) { return '<a class="nv-c is-on" href="' + esc(a.url) + '" data-url="' + esc(a.url) + '"><span>' + esc(a.t) + '</span><b class="nv-x">×</b></a>'; }).join('') +
+        '<a class="nv-fx__reset" href="' + esc(zaklad) + '" data-url="' + esc(zaklad) + '">Zrušiť všetko</a></div>' : '') +
+      '</section>';
+    var kam = $('#category-header') || $('.filters-wrapper');
+    if (!kam) return;
+    $$('.nv-fab, .nv-sheet').forEach(function (x) { x.parentNode.removeChild(x); });
+    var box = el(markup);
+    kam.parentNode.insertBefore(box, kam);
+    body.classList.add('nv-fx-ok');
+    $$('.ts-mobile-category__button').forEach(function (b) { if (/filtr/i.test(b.textContent)) b.style.display = 'none'; });
+
+    // plávajúce tlačidlo na mobile, keď filtre zmiznú z obrazovky
+    var fab = el('<button type="button" class="nv-fab" data-open="">Filtre' + (spolu ? ' · ' + spolu : '') + ' <small>' + nf(data.total || 0) + '</small></button>');
+    body.appendChild(fab);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { fab.classList.toggle('is-on', !e[0].isIntersecting && e[0].boundingClientRect.top < 0); }).observe(box);
+
+    // klik na voľbu = Shoptet adresa; kým sa načíta, zoznam stlmíme
+    var chod = function (url) { body.classList.add('nv-loading'); location.href = url; };
+    box.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-url]');
+      if (a) { e.preventDefault(); if (a.getAttribute('aria-disabled') !== 'true') chod(a.getAttribute('data-url')); return; }
+      var h = e.target.closest('.nv-fx__help');
+      if (h) { var m = $('.nv-fx__meter', box); m.hidden = !m.hidden; h.setAttribute('aria-expanded', String(!m.hidden)); return; }
+      var o = e.target.closest('[data-open]');
+      if (o) otvor(o.getAttribute('data-open'));
+    });
+    fab.addEventListener('click', function () { otvor(''); });
+
+    /* panel: na počítači sprava, na mobile zdola. Voľby sa tu len pripravujú – počty sa prepočítajú
+       (stiahne sa tá istá Shoptet stránka) a až „Zobraziť N produktov“ ich použije. */
+    var sh = el('<div class="nv-sheet" hidden><div class="nv-sheet__bg"></div><div class="nv-sheet__p" role="dialog" aria-modal="true" aria-label="Filtre">' +
+      '<header><b>Filtre</b><button type="button" class="nv-sheet__x" aria-label="Zavrieť">×</button></header><div class="nv-sheet__b"></div>' +
+      '<footer><a class="nv-sheet__reset" href="#">Zrušiť všetko</a><a class="nv-btn nv-sheet__go" href="#">Zobraziť</a></footer></div></div>');
+    body.appendChild(sh);
+    var stav = { url: tu, data: data }, req = 0;
+    var kresli = function () {
+      var d = stav.data, u = new URL(stav.url, location.origin);
+      var sek = d.sek.map(function (s) {
+        var opts = s.opt.map(function (o) { return chip(o, s.typ); }).join('');
+        var n = s.opt.filter(function (o) { return o.on; }).length;
+        var dlhy = s.opt.length > 14 && s.typ !== 'roz' && s.typ !== 'far';
+        return '<section class="nv-sec nv-sec--' + s.typ + (dlhy ? ' is-long' : '') + '" data-sec="' + esc(s.typ === 'ine' || s.typ === 'zn' ? s.meno : s.typ) + '"><h3>' + esc(s.typ === 'dost' ? 'Dostupnosť a akcie' : s.meno) + (n ? ' <em>' + n + '</em>' : '') + '</h3><div class="nv-sec__o">' + opts + '</div>' +
+          (dlhy ? '<button type="button" class="nv-sec__all">Zobraziť všetky (' + s.opt.length + ')</button>' : '') + '</section>';
+      });
+      if (d.min != null) {
+        var pm = u.searchParams.get('priceMin'), pM = u.searchParams.get('priceMax');
+        var cp = pasma(d.min, d.max).map(function (p) {
+          var on = pm != null && +pm === p[0] && +pM === p[1];
+          var url = on ? sCenou(stav.url) : sCenou(stav.url, p[0], p[1]);
+          return '<a class="nv-c' + (on ? ' is-on' : '') + '" href="' + esc(url) + '" data-url="' + esc(url) + '"><span>' + cenaTxt(p) + '</span>' + (on ? '<b class="nv-x">×</b>' : '') + '</a>';
+        }).join('');
+        var cs = '<section class="nv-sec nv-sec--cena" data-sec="cena"><h3>Cena <small>' + d.min + '–' + d.max + ' € v tomto výbere</small></h3><div class="nv-sec__o">' + cp + '</div></section>';
+        sek.splice(Math.min(3, sek.length), 0, cs);
+      }
+      $('.nv-sheet__b', sh).innerHTML = sek.join('');
+      var go = $('.nv-sheet__go', sh);
+      go.textContent = d.total === 0 ? 'Žiadny produkt – uvoľnite výber' : 'Zobraziť ' + nf(d.total) + ' ' + (d.total === 1 ? 'produkt' : d.total < 5 ? 'produkty' : 'produktov');
+      go.classList.toggle('is-off', d.total === 0);
+      go.setAttribute('href', stav.url);
+      $('.nv-sheet__reset', sh).setAttribute('href', zaklad);
+    };
+    var prepocitaj = function (url) {
+      var my = ++req;
+      sh.classList.add('is-busy');
+      fetch(url, { credentials: 'same-origin' }).then(function (r) {
+        var fin = new URL(r.url || url, location.origin);
+        return r.text().then(function (t) { return { t: t, url: fin.pathname + fin.search }; });
+      }).then(function (x) {
+        if (my !== req) return;
+        var d = new DOMParser().parseFromString(x.t, 'text/html');
+        var nd = citaj(d);
+        if (nd.total == null) { var lt = d.querySelector('.listItemsTotal strong'); nd.total = lt ? +lt.textContent.replace(/\D/g, '') : 0; }
+        stav = { url: x.url, data: nd };
+        sh.classList.remove('is-busy');
+        kresli();
+      }).catch(function () { if (my === req) { sh.classList.remove('is-busy'); chod(url); } });
+    };
+    function otvor(sekcia) {
+      stav = { url: tu, data: data };
+      kresli();
+      sh.hidden = false;
+      requestAnimationFrame(function () { sh.classList.add('is-open'); });
+      html.classList.add('nv-noscroll');
+      if (sekcia) {
+        var t = $('[data-sec="' + sekcia + '"]', sh);
+        if (t) { t.classList.add('is-focus'); setTimeout(function () { t.scrollIntoView({ block: 'start' }); }, 30); }
+      }
+    }
+    var zavri = function () { sh.classList.remove('is-open'); html.classList.remove('nv-noscroll'); setTimeout(function () { sh.hidden = true; }, 250); };
+    sh.addEventListener('click', function (e) {
+      if (e.target.closest('.nv-sheet__x') || e.target.classList.contains('nv-sheet__bg')) return zavri();
+      var all = e.target.closest('.nv-sec__all');
+      if (all) { all.parentNode.classList.remove('is-long'); all.remove(); return; }
+      if (e.target.closest('.nv-sheet__go')) { e.preventDefault(); if (stav.data.total !== 0) chod(stav.url); return; }
+      if (e.target.closest('.nv-sheet__reset')) { e.preventDefault(); prepocitaj(zaklad); return; }
+      var a = e.target.closest('a[data-url]');
+      if (a) { e.preventDefault(); if (a.getAttribute('aria-disabled') !== 'true') prepocitaj(a.getAttribute('data-url')); }
+    });
+    if (escFn) document.removeEventListener('keydown', escFn);
+    escFn = function (e) { if (e.key === 'Escape' && !sh.hidden) zavri(); };
+    document.addEventListener('keydown', escFn);
+  }
+
+  function vylepsi() {
+    /* ---------- úvod: blok „Úchytky podľa rozteče“ ---------- */
+    if (ma('in-index')) {
+      // Rozteče z filtra kategórie Úchytky (počty k 3. 12. 2026). Odkazy vedú na stránky /128/ ap., ktoré Shoptet už má.
+      var R = [[96, 85704, 142], [128, 82683, 173], [160, 85758, 167], [192, 82704, 82], [224, 85797, 59], [256, 85827, 51], [320, 85836, 100]];
+      var kat = $('.timber-categories-banner') || $('.homepage-products-heading-1');
+      if (kat && !$('.nv-roztec')) {
+        var chips = R.map(function (r) { return '<a class="nv-chip" href="/uchytky/?pv123=' + r[1] + '">' + r[0] + ' mm <small>' + r[2] + '</small></a>'; }).join('');
+        kat.insertAdjacentElement(kat.classList.contains('timber-categories-banner') ? 'afterend' : 'beforebegin', el(
+          '<section class="nv-roztec"><div class="nv-roztec__foto" style="background-image:url(' + ROOT + '/a/f_kuchyna_cub.webp)"></div>' +
+          '<div class="nv-roztec__in"><h2>Úchytky podľa rozteče</h2><p>Meniate staré úchytky? Zmerajte vzdialenosť medzi skrutkami a vyberte rovnakú rozteč. Číslo pri každej je počet úchytiek v ponuke.</p>' +
+          '<div class="nv-chips">' + chips + '<a class="nv-chip" href="/uchytky/">Všetky úchytky →</a></div></div></section>'));
+      }
+    }
+
+    /* ---------- kategória (aj stránky ako /128/): banner + rýchle filtre ---------- */
+    if (ma('type-category') || ma('type-manufacturer-detail')) {
+      var top = $('.category-top');
+      var h1 = top && $('h1', top);
+      if (top && h1 && !top.classList.contains('nv-hero')) {
+        var total = $('.listItemsTotal strong');
+        var perex = $('.category-perex', top);
+        var slug = (body.className.match(/\bin-([a-z0-9-]+)/) || [])[1];
+        var foto = FOTO[slug] || (/uchytk|knopk/i.test(h1.textContent) ? 'f_kuchyna_cub' : '');
+        top.classList.add('nv-hero');
+        if (!foto) top.classList.add('nv-hero--txt');
+        var txt = el('<div class="nv-hero__txt"></div>');
+        // stránky rozteče (/128/) majú v nadpise len číslo
+        if (/^\s*\d+\s*$/.test(h1.textContent)) h1.textContent = 'Úchytky s roztečou ' + h1.textContent.trim() + ' mm';
+        txt.appendChild(h1);
+        if (total) txt.appendChild(el('<div class="nv-hero__sub">' + esc(total.textContent.trim()) + ' produktov v ponuke</div>'));
+        if (perex) txt.appendChild(perex);
+        top.innerHTML = '';
+        top.appendChild(txt);
+        if (foto) top.appendChild(el('<div class="nv-hero__foto" style="background-image:url(' + ROOT + '/a/' + foto + '.webp)"></div>'));
+      }
+      filtreUX();
+    }
+
+    /* ---------- detail ---------- */
+    if (ma('type-detail')) {
+      var h = $('.p-info-headline h1');
+      var param = function (n) {
+        var row = $$('table.detail-parameters tr, .description-inner tr').filter(function (tr) { var th = tr.querySelector('th'); return th && th.textContent.indexOf(n) > -1; })[0];
+        return row ? row.querySelector('td').textContent.trim() : '';
+      };
+      // technické parametre „#kamaradi…“ zákazník nemá vidieť
+      $$('table.detail-parameters tr').forEach(function (tr) { var th = tr.querySelector('th'); if (th && th.textContent.indexOf('#') > -1) tr.style.display = 'none'; });
+      var roztec = param('Rozteč'), farba = param('Farba'), znacka = $('.p-detail-info a[href*="znack"], .p-detail-info [itemprop="brand"]');
+      var meno = h ? h.textContent.trim() : '';
+      var m = roztec && meno.match(new RegExp('^(\\S+)\\s+(?:Úchytka|Knopka|Úchytkový profil)\\s+(.+?)\\s+' + roztec + '\\b'));
+      if (h && !$('.nv-series')) {
+        var nad = m ? m[1] + ' · séria ' + m[2] : (znacka ? znacka.textContent.trim() : '');
+        if (nad) h.insertAdjacentElement('beforebegin', el('<div class="nv-series">' + esc(nad) + '</div>'));
+      }
+      var panel = $('.ts-product-detail-panel');
+
+      // Séria z API „kamaráti“, ktoré e-shop už používa (friends.shopcode.cz) – rovnaké dáta pri každom produkte.
+      var kod = '';
+      try { kod = String(window.dataLayer[0].shoptet.product.codes[0].code || ''); } catch (e) {}
+      if (!kod) { var k = $('.p-detail-info'); kod = k ? ((k.textContent.match(/KÓD:\s*([\w.-]+)/) || [])[1] || '') : ''; }
+      if (kod && panel && param('#kamaradi')) {
+        fetch('https://friends.shopcode.cz/new/api-products.php?section=timberstore&codes=' + encodeURIComponent(kod))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var res = (d.result || []).filter(function (x) { return String(x.code) === kod; })[0];
+            var alt = (res && res.alternatives || []).filter(function (a) { return a.VISIBILITY !== 'hidden'; });
+            if (alt.length < 2 || $('.nv-volba')) return;
+            alt.sort(function (a, b) { return String(a.KAMARADI_HODNOTY).localeCompare(String(b.KAMARADI_HODNOTY), 'sk', { numeric: true }); });
+            var tu = location.pathname.replace(/\/$/, '');
+            var cip = alt.map(function (a) {
+              var u = cesta(a.URL), on = u.replace(/\/$/, '') === tu;
+              var cena = a.ACTIONPRICE > 0 ? a.ACTIONPRICE : a.PRICE;
+              return '<a class="nv-chip nv-chip--p' + (on ? ' is-on' : '') + '" href="' + esc(u) + '">' + esc(a.KAMARADI_HODNOTY) + (/^\d+$/.test(a.KAMARADI_HODNOTY) && roztec ? ' mm' : '') + (cena ? '<small>' + eur(cena) + '</small>' : '') + '</a>';
+            }).join('');
+            var lbl = roztec ? 'Rozteč' : 'Varianty';
+            panel.insertAdjacentElement('beforebegin', el('<div class="nv-volba"><div class="nv-volba__row"><span class="nv-filtre__lbl">' + lbl + '</span><div class="nv-chips">' + cip + '</div></div>' +
+              (farba ? '<div class="nv-volba__row"><span class="nv-filtre__lbl">Farba</span><span class="nv-sw is-on" style="background:' + (FARBY[farba] || '#ccc') + '"></span><span class="nv-volba__val">' + esc(farba) + '</span></div>' : '') + '</div>'));
+          }).catch(function () {});
+      }
+
+      if (panel && !$('.nv-plus')) {
+        var dost = $('.availability-value'), dor = $('.delivery-time-block .ts-product-delivery, .delivery-time');
+        var datum = dor && dor.textContent.match(/\d{1,2}\.\d{1,2}\.\d{4}/);
+        panel.appendChild(el('<div class="nv-plus">' +
+          (dost ? '<div><b>' + esc(dost.textContent.replace(/\s+/g, ' ').trim()) + '</b>dostupnosť</div>' : '') +
+          (datum ? '<div><b>' + datum[0] + '</b>môžeme doručiť</div>' : '') +
+          '<div><b>Od 200 €</b>doprava zadarmo</div></div>'));
+        if (roztec) panel.appendChild(el('<div class="nv-meter"><img src="' + ROOT + '/a/s_meter.webp" alt=""><div><b>Ako zmerať rozteč</b><p>Rozteč je vzdialenosť medzi stredmi dvoch skrutiek. Táto úchytka má ' + esc(roztec) + ' mm. Pri výmene zmerajte starú úchytku a vyberte rovnakú rozteč.</p></div></div>'));
+      }
+    }
+  }
+  cakaj(vylepsi);
+
+  /* ---------- preview bar: what this is + way back to today's site ---------- */
+  var spat = function () {
+    var u = new URL(location.href);
+    u.searchParams.delete('novy');
+    u.searchParams.set('ts_preview', 'off');
+    return u.pathname + u.search;
+  };
+  var bar = el('<div class="nv-demo"><span><b>Nový vzhľad</b> · náhľad, zákazníci ho nevidia</span><button type="button">Dnešný vzhľad</button></div>');
+  body.appendChild(bar);
+  if (sessionStorage.getItem('nv_bar') === '0') bar.classList.add('is-hidden');
+  bar.querySelector('button').addEventListener('click', function () { location.href = spat(); });
+  // three quick taps anywhere = hide / show the bar (until the tab is closed)
+  var tapy = [], x1 = 0, y1 = 0;
+  document.addEventListener('pointerup', function (e) {
+    var t = Date.now();
+    if (tapy.length && (t - tapy[tapy.length - 1] > 450 || Math.abs(e.clientX - x1) > 40 || Math.abs(e.clientY - y1) > 40)) tapy = [];
+    tapy.push(t); x1 = e.clientX; y1 = e.clientY;
+    if (tapy.length >= 3) {
+      tapy = [];
+      var skry = !bar.classList.contains('is-hidden');
+      bar.classList.toggle('is-hidden', skry);
+      sessionStorage.setItem('nv_bar', skry ? '0' : '1');
+    }
+  }, true);
+
+  // Shoptet swaps the listing via AJAX (pagination, sorting): rebuild our parts on the new DOM.
+  ['ShoptetDOMPageContentLoaded', 'ShoptetDOMPageMoreProductsLoaded'].forEach(function (ev) {
+    document.addEventListener(ev, function () { setTimeout(vylepsi, 80); });
+  });
+}
+
+if (zapnute) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spusti, { once: true });
+  else spusti();
+}

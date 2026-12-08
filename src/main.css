@@ -62,3 +62,7 @@
 @import './styles/overrides/audit-preview.css';
 
 @import './styles/overrides/social-icons.css';
+
+/* Redesign preview layer (scoped under html.novy) — see src/novy/README.md */
+@import './novy/novy.css';
+@import './novy/preview.css';

@@ -1,0 +1,32 @@
+/* Redesign preview: keep floating controls clear of the preview bar and the PREVIEW badge. */
+html.novy #back-to-top {
+  bottom: 84px !important;
+}
+
+html.novy:has(.nv-demo.is-hidden) #back-to-top {
+  bottom: 20px !important;
+}
+
+/* The loader's PREVIEW badge sits bottom-left; lift it above our bar on narrow screens. */
+@media (max-width: 640px) {
+  html.novy .ts-preview-badge {
+    bottom: 64px;
+  }
+
+  html.novy .nv-fab {
+    bottom: 84px;
+  }
+
+  html.novy .nv-demo.is-hidden ~ .nv-fab {
+    bottom: 18px;
+  }
+
+  html.novy .nv-demo {
+    left: auto;
+    right: 8px;
+  }
+
+  html.novy .nv-demo.is-hidden {
+    transform: translateY(20px);
+  }
+}
