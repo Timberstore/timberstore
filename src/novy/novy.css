@@ -636,3 +636,7 @@ html.novy body.type-category .sidebar-left .box-support { background: transparen
   .nv-slide.nv-slide--viz p.nv-viz__s { font-size: 15.5px; margin: 0 0 6px; max-width: none; }
   .nv-viz__b { font-size: 14px; padding: 12px 20px; }
 }
+@media (min-width: 992px) {
+  /* dots sit bottom right so they never meet a banner's button on the left */
+  .nv-dots { left: auto; right: 28px; bottom: 20px; padding: 7px 10px; border-radius: 999px; background: rgba(255, 252, 246, .6); }
+}
