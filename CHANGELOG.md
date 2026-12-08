@@ -1,5 +1,13 @@
 # v0.7.5 – approved product downloads and sidebar contacts (2026-11-01)
 
+## 0.7.8 · 2026-12-08
+
+- Domovský karusel čistí koncový BLACKTEXT z alternatívnych textov a prednačítava skutočný obrázok odloženého slidu.
+- Katalóg zdieľa pozorovanie zmien produktového obsahu a inicializáciu množstevných ovládačov. Výber modulov podľa stránky sa vykoná pri štarte.
+- Odstránené nepoužívané selektory, texty a CSS tokeny aj duplicitné deklarácie. Vzhľad a nákupné funkcie zachováva schválený rozsah rc.10.
+- Súčasťou balíka sú overené Instagram snapshoty z #76.
+- Aktivácia vlastníkom cez `PROD = 'v0.7.8'`. Návrat cez `PROD = 'v0.7.7'` a `?ts_preview=off`.
+
 ## 0.7.6 — Kontakty, nadpisy a oranžové sociálne ikony (2026-11-01)
 
 - Stabilné vydanie schváleného rc.4: responzívne kontakty so spoločnými hodinami, pôvodným formulárom a potvrdeným DIČ; sémantické nadpisy a úvodný H1; N/A → Timber Store v zobrazení; rovnaké oranžové sociálne SVG bez pozadia/rámika všade na PC/mobile.
