@@ -53,3 +53,15 @@ Automatický [test interakcií](check_interactions.py) prešiel pri oboch varian
 | 1440 | 4,67–5,05 s → 2,42–2,82 s | 0,010 → 0,116–0,526 |
 
 V neoneskorenej sérii bolo s Luigi pri studených behoch 6 odpovedí Luigi približne za 57,2 kB prenesených dát. Pri teplých behoch bolo 5 odpovedí, približne 0,22 kB nad cache. Po blokovaní boli oba počty nulové. Celkový počet odpovedí a celkové bajty sa menili aj podľa načítaných obrázkov a cache. Samotnému Luigi sa preto priraďuje meraný prenesený objem jeho domén. Rozptyl latencií vyhľadávania v oboch smeroch zatiaľ neposkytuje spoľahlivý záver o vplyve Luigi na INP.
+
+### Doplňujúca kontrola Luigi s čakaním na LCP obrázka
+
+Doplňujúci pár pri každej šírke odložil interakciu vyhľadávania, kým prehliadač zaznamenal LCP hlavného obrázka. Hodnoty sú pôvodný stav → blokovanie domén Luigi.
+
+| Šírka | LCP studený | LCP teplý | Najdlhšia pozorovaná interakcia vyhľadávania, studený / teplý |
+|---|---|---|---|
+| 390 | 3,92 → 3,61 s | 1,60 → 2,68 s | 32 → 56 ms / 88 → 96 ms |
+| 768 | 2,81 → 2,23 s | 1,57 → 1,42 s | 40 → 24 ms / 80 → 24 ms |
+| 1440 | 2,50 → 2,62 s | 1,96 → 1,55 s | 400 → 440 ms / 40 → 40 ms |
+
+Ide o jednotlivé páry, preto časové rozdiely neurčujú čistý účinok odstránenia. Jednoznačne merateľné zostáva odstránenie vendor požiadaviek a bajtov. Chyby JavaScriptu v týchto behoch boli 0 → 0.
