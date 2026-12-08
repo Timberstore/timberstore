@@ -430,6 +430,9 @@ function spusti() {
             var alt = (res && res.alternatives || []).filter(function (a) { return a.VISIBILITY !== 'hidden'; });
             if (alt.length < 2 || $('.nv-volba')) return;
             alt.sort(function (a, b) { return String(a.KAMARADI_HODNOTY).localeCompare(String(b.KAMARADI_HODNOTY), 'sk', { numeric: true }); });
+            // Live shop already renders this family as .friendsSection (same data, with photos).
+            // Our chips replace it only for numeric values (sizes); colour families keep the shop's block.
+            if (!alt.every(function (a) { return /^\d+([.,]\d+)?$/.test(String(a.KAMARADI_HODNOTY).trim()); })) return;
             var tu = location.pathname.replace(/\/$/, '');
             var cip = alt.map(function (a) {
               var u = cesta(a.URL), on = u.replace(/\/$/, '') === tu;
@@ -439,6 +442,7 @@ function spusti() {
             var lbl = roztec ? 'Rozteč' : 'Varianty';
             panel.insertAdjacentElement('beforebegin', el('<div class="nv-volba"><div class="nv-volba__row"><span class="nv-filtre__lbl">' + lbl + '</span><div class="nv-chips">' + cip + '</div></div>' +
               (farba ? '<div class="nv-volba__row"><span class="nv-filtre__lbl">Farba</span><span class="nv-sw is-on" style="background:' + (FARBY[farba] || '#ccc') + '"></span><span class="nv-volba__val">' + esc(farba) + '</span></div>' : '') + '</div>'));
+            body.classList.add('nv-volba-ok');
           }).catch(function () {});
       }
 

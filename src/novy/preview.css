@@ -30,3 +30,30 @@ html.novy:has(.nv-demo.is-hidden) #back-to-top {
     transform: translateY(20px);
   }
 }
+
+/* Product family picker: the shop already renders it as .friendsSection (same data).
+   Numeric families (sizes) use our chips instead; colour families keep the shop's block, restyled. */
+html.novy body.nv-volba-ok .friendsSection {
+  display: none !important;
+}
+
+html.novy #content .p-info-wrapper .friendsSection {
+  margin: 0 0 14px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+}
+
+html.novy #content .p-info-wrapper .friendsSection > .h3 {
+  margin-bottom: 12px;
+  color: #9b8b7c !important;
+  font: 700 13px Archivo, sans-serif !important;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase !important;
+}
+
+html.novy .p-detail .friendsSection .inner {
+  justify-content: flex-start;
+}
