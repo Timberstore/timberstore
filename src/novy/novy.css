@@ -640,3 +640,15 @@ html.novy body.type-category .sidebar-left .box-support { background: transparen
   /* dots sit bottom right so they never meet a banner's button on the left */
   .nv-dots { left: auto; right: 28px; bottom: 20px; padding: 7px 10px; border-radius: 999px; background: rgba(255, 252, 246, .6); }
 }
+
+/* ---------- small layout banners under the slider (750x380 canvas) ---------- */
+.nv-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 0; }
+.nv-mini__card { position: relative; display: block; aspect-ratio: 750 / 380; border-radius: var(--r-lg); overflow: hidden; container-type: inline-size; background: var(--sand); text-decoration: none !important; }
+.nv-mini__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nv-mini__card .nv-viz { position: absolute; inset: 0; display: block; padding: 0; }
+.nv-mini__card .nv-viz > * { position: absolute; left: calc(var(--x) / 7.5 * 1cqw); top: calc(var(--y) / 7.5 * 1cqw); font-size: calc(var(--f) / 7.5 * 1cqw) !important; margin: 0 !important; padding: 0; white-space: nowrap; }
+.nv-mini__card h3.nv-viz__t { font-family: Archivo, sans-serif !important; font-weight: 400 !important; line-height: 1 !important; letter-spacing: -.025em !important; color: #3b2a20 !important; text-transform: none !important; }
+.nv-mini__card h3.nv-viz__t b { font-weight: 700; }
+.nv-mini__card p.nv-viz__s { font-family: Archivo, sans-serif !important; font-weight: 500; line-height: 1.3 !important; color: #3b2a20 !important; font-size: max(calc(var(--f) / 7.5 * 1cqw), 12.5px) !important; }
+.nv-mini__card .nv-viz > .nv-viz__p { padding: .36em .86em; border-radius: 999px; border: .09em solid #3b2a20; background: rgba(255, 252, 246, .55); color: #3b2a20; font-family: Archivo, sans-serif; font-weight: 600; line-height: 1.2; font-size: max(calc(var(--f) / 7.5 * 1cqw), 13px) !important; }
+@media (max-width: 639px) { .nv-mini { grid-template-columns: 1fr; gap: 10px; } }

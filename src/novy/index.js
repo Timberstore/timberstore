@@ -117,6 +117,25 @@ function spusti() {
     return '<a class="nv-slide nv-slide--viz' + (prvy ? ' is-on' : '') + '" href="' + v.href + '"><img src="' + ROOT + '/a/' + v.img + '.webp" alt="" width="1920" height="600" style="object-position:' + v.pos + '"' + (prvy ? '' : ' loading="lazy"') + '>' +
       '<div class="nv-viz">' + els + '</div></a>';
   }
+  /* Small layout banners under the slider (750x380 canvas, same idea as VIZ). p = outlined price pill.
+     The price is plain text: it was 22,44 EUR on the shop on 8 Dec 2026 and has to be kept in sync by hand. */
+  var MINI = [
+    { img: 'v_hodiny', href: '/kontakty/', 'do': '2026-12-26', els: [
+      ['h', 50, 60, 40, 'cez sviatky'],
+      ['t', 50, 110, 56, 'Otváracie<br><b>hodiny</b>'],
+      ['s', 50, 250, 26, '<b>24.–26. 12.</b> zatvorené<br>inak Po–Pia 8–16 h']] },
+    { img: 'v_vypinac', href: '/stronglumio-bezdrotovy-vypinac-samonapajacii-gulaty-biely/', 'do': '2026-12-24', els: [
+      ['h', 50, 60, 40, 'tip na darček'],
+      ['t', 50, 110, 50, 'Vypínač<br><b>bez kábla</b>'],
+      ['p', 50, 260, 28, '22,44 €']] }
+  ];
+  function miniKarta(v) {
+    var tag = { h: 'span', t: 'h3', s: 'p', p: 'span' };
+    var els = v.els.map(function (e) {
+      return '<' + tag[e[0]] + ' class="nv-viz__' + e[0] + '" style="--x:' + e[1] + ';--y:' + e[2] + ';--f:' + e[3] + '">' + e[4] + '</' + tag[e[0]] + '>';
+    }).join('');
+    return '<a class="nv-mini__card" href="' + v.href + '"><img src="' + ROOT + '/a/' + v.img + '.webp" alt="" width="750" height="380" loading="lazy"><div class="nv-viz">' + els + '</div></a>';
+  }
   function src(img) { return img ? (img.getAttribute('data-src') || img.currentSrc || img.src || '') : ''; }
   function ban(img) { var s = src(img); for (var k in BAN) if (s.indexOf(k) > -1) return BAN[k]; return null; }
   function z(a) { // z pôvodného banera: odkaz, obrázok, nastavenie
@@ -134,6 +153,7 @@ function spusti() {
 
     var dnes = new Date().toISOString().slice(0, 10);
     var viz = VIZ.filter(function (v) { return !v['do'] || dnes <= v['do']; });
+    var mini = MINI.filter(function (v) { return !v['do'] || dnes <= v['do']; });
     var slides = viz.map(function (v, i) { return vizSlide(v, i === 0); }).join('') + car.map(function (it, i) {
       var d = z(it.querySelector('a') || it);
       return '<a class="nv-slide' + (i || viz.length ? '' : ' is-on') + '" href="' + esc(d.href) + '"><img src="' + esc(d.src) + '" alt="" style="object-position:' + (d.c.pos || '70% 50%') + '"' + (i || viz.length ? ' loading="lazy"' : '') + '>' +
@@ -151,6 +171,7 @@ function spusti() {
     if (!box) return;
     box.insertAdjacentElement('beforebegin', el('<div class="container nv-home">' +
       (slides ? '<div class="nv-slider">' + slides + dots + '</div>' : '') +
+      (mini.length ? '<div class="nv-mini">' + mini.map(miniKarta).join('') + '</div>' : '') +
       (tl ? '<div class="nv-tiles">' + tl + '</div>' : '') +
       (promo.length ? '<div class="nv-promos">' + pr(promo) + '</div>' : '') + '</div>'));
 
