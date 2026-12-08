@@ -511,12 +511,51 @@ function spusti() {
           }).catch(function () {});
       }
 
+      // Two warehouses. Shoptet shows one number = own warehouse (Dolný Hričov) + the supplier's central
+      // warehouse, under "Skladom" with the fast delivery date, and refuses more pieces than that number
+      // without a word. Split the number so the promise is true and say what happens with a larger order.
+      // The own-warehouse count is the hidden parameter "#sklad-hricov" (to be sent by Mergado);
+      // ?hricov=N fakes it on any product for a demo.
+      var skSpolu = 0;
+      try { skSpolu = parseInt(window.dataLayer[0].shoptet.product.codes[0].quantity, 10) || 0; } catch (e) {}
+      var skMnoz = $('#product-detail-form input[name="amount"]') || $('.p-info-wrapper input[name="amount"]');
+      var skDost = $('.p-info-wrapper .availability-value');
+      if (skSpolu > 0 && skMnoz && skDost && !$('.nv-sklady')) {
+        var skDemo = (location.search.match(/[?&]hricov=(\d+)/) || [])[1];
+        var skTu = parseInt(skDemo != null ? skDemo : param('#sklad-hricov'), 10);
+        var skLab = skDost.querySelector('.availability-label'), skPoc = skDost.querySelector('.availability-amount');
+        var skDelene = skTu > 0 && skTu < skSpolu && !!skLab && /skladom/i.test(skLab.textContent);
+        var LEHOTA = 'spravidla do 5 pracovných dní'; // the shop's own wording for the central warehouse
+        var skBlok = el('<div class="nv-sklady">' + (skDelene ?
+          '<div class="nv-sklady__r is-tu"><span><b>' + skTu + ' ks</b> u nás v Dolnom Hričove</span><small>odosielame hneď</small></div>' +
+          '<div class="nv-sklady__r"><span><b>' + (skSpolu - skTu) + ' ks</b> v centrálnom sklade</span><small>expedujeme ' + LEHOTA + '</small></div>' : '') +
+          '<p class="nv-sklady__msg" hidden></p></div>');
+        var skKam = skMnoz.closest('.add-to-cart');
+        if (skKam) skKam.insertAdjacentElement('beforebegin', skBlok); else skDost.insertAdjacentElement('afterend', skBlok);
+        if (skDelene && skPoc) skPoc.textContent = '(' + skTu + ' ks)';
+        var skMsg = skBlok.querySelector('.nv-sklady__msg');
+        var skPrepocet = function () {
+          var n = parseInt(skMnoz.value, 10) || 1, viac = n > skSpolu, neskor = skDelene && n > skTu && !viac;
+          var t = viac ? 'Na sklade je spolu ' + skSpolu + ' ks, viac sa teraz objednať nedá.'
+            : neskor ? skTu + ' ks máme u nás, ' + (n - skTu) + ' ks príde z centrálneho skladu. Celú objednávku odošleme naraz, ' + LEHOTA + '.' : '';
+          skMsg.textContent = t;
+          skMsg.hidden = !t;
+          skMsg.classList.toggle('is-err', viac);
+          body.classList.toggle('nv-neskor', neskor);
+        };
+        ['input', 'change', 'keyup'].forEach(function (ev) { skMnoz.addEventListener(ev, skPrepocet); });
+        // Shoptet's + / − set the field from script, without a native event
+        var skQ = skMnoz.closest('.quantity');
+        if (skQ) skQ.addEventListener('click', function () { setTimeout(skPrepocet, 60); });
+        skPrepocet();
+      }
+
       if (panel && !$('.nv-plus')) {
         var dost = $('.availability-value'), dor = $('.delivery-time-block .ts-product-delivery, .delivery-time');
         var datum = dor && dor.textContent.match(/\d{1,2}\.\d{1,2}\.\d{4}/);
         panel.appendChild(el('<div class="nv-plus">' +
           (dost ? '<div><b>' + esc(dost.textContent.replace(/\s+/g, ' ').trim()) + '</b>dostupnosť</div>' : '') +
-          (datum ? '<div><b>' + datum[0] + '</b>môžeme doručiť</div>' : '') +
+          (datum ? '<div class="nv-plus__dat"><b>' + datum[0] + '</b>môžeme doručiť</div>' : '') +
           '<div><b>Od 200 €</b>doprava zadarmo</div></div>'));
         if (roztec) panel.appendChild(el('<div class="nv-meter"><img src="' + ROOT + '/a/s_meter.webp" alt=""><div><b>Ako zmerať rozteč</b><p>Rozteč je vzdialenosť medzi stredmi dvoch skrutiek. Táto úchytka má ' + esc(roztec) + ' mm. Pri výmene zmerajte starú úchytku a vyberte rovnakú rozteč.</p></div></div>'));
       }

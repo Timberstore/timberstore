@@ -33,6 +33,21 @@ Demo of the same layer on a read-only copy of the shop: https://timberstore-novy
 - Quick rows for "Rozteč" and "Farba" look for those words in the parameter name.
 - The panel ("Všetky filtre") recounts by fetching the same Shoptet page before the visitor confirms.
 
+## Two warehouses on the product page
+
+- Today Shoptet shows one number: own warehouse (Dolný Hričov) + the supplier's central warehouse,
+  under "Skladom" with the fast delivery date. It also refuses more pieces than that number without
+  saying why.
+- The layer reads the own-warehouse count from the hidden product parameter `#sklad-hricov`
+  (a whole number; to be added by one Mergado rule — not there yet) and the total from Shoptet's
+  `dataLayer`. When both are known and the product is "Skladom", it shows two rows (at ours / central
+  warehouse), changes the number next to "Skladom" to the own-warehouse count and, when the visitor
+  asks for more pieces than we hold, says that the whole order ships later.
+- Asking for more than the total shows "Na sklade je spolu N ks…" on every product, with or without
+  the parameter.
+- Demo without touching Mergado: add `?hricov=N` to a product URL inside the preview.
+- Not covered yet: product cards in listings (still the total) and the cart.
+
 ## Not done yet (before this could go to `main`)
 
 - Does not follow the module contract (`export default { name, pages, init }`), selectors and Slovak

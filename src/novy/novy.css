@@ -672,3 +672,16 @@ html.novy body.type-category .sidebar-left .box-support { background: transparen
   .nv-mini__card .nv-viz > p.nv-viz__s { font-size: 13.5px !important; }
   .nv-mini__card .nv-viz > .nv-viz__p { font-size: 14px !important; margin-top: 4px !important; }
 }
+
+/* ---------- detail: dva sklady (u nás v Hričove / centrálny sklad dodávateľa) ---------- */
+.nv-sklady { grid-column: 1 / -1; display: grid; gap: 6px; margin: 4px 0 12px; }
+.nv-sklady:not(:has(.nv-sklady__r)):has(.nv-sklady__msg[hidden]) { display: none; }
+.nv-sklady__r { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font: 500 14px/1.35 Inter, sans-serif; color: var(--ink); }
+.nv-sklady__r b { font: 700 15px Archivo, sans-serif; }
+.nv-sklady__r small { font-size: 12.5px; color: var(--ink2); }
+.nv-sklady__r.is-tu { border-color: #bcd9be; background: #f0f7f0; }
+.nv-sklady__r.is-tu b { color: #2e7d32; }
+.nv-sklady__msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--butter); color: var(--ink); font: 500 13.5px/1.45 Inter, sans-serif; }
+.nv-sklady__msg.is-err { background: #f7dcd6; }
+.nv-sklady__msg[hidden] { display: none; }
+html.novy body.nv-neskor .delivery-time-block .ts-product-delivery, html.novy body.nv-neskor .nv-plus__dat { opacity: .45; text-decoration: line-through; }
