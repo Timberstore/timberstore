@@ -146,7 +146,6 @@ form[action*="Subscribe"] {
 .in-index .faq-block .faq-content-title {
   border-radius: 0;
   margin: 0;
-  background: linear-gradient(135deg, var(--ts-color-accent) 0%, var(--ts-color-controls-active) 100%) !important;
   color: var(--ts-color-bg) !important;
   padding: 14px 22px !important;
   font-size: 16px !important;
@@ -391,18 +390,11 @@ form[action*="Subscribe"] {
 /* HOMEPAGE - SLUŽBY / NAŠE TIPY - ORANŽOVÉ TLAČIDLÁ */
 .service-block .service__text-block .btn,
 .service-block .service__text-block .btn-secondary {
-    background: var(--ts-color-action) !important;
-    background-color: var(--ts-color-action) !important;
-    color: #ffffff !important;
-    border: none !important;
     box-shadow: 0 8px 18px rgba(201,122,43,.16) !important;
 }
 
 .service-block .service__text-block .btn:hover,
 .service-block .service__text-block .btn-secondary:hover {
-    background: var(--ts-color-action-hover) !important;
-    background-color: var(--ts-color-action-hover) !important;
-    color: #ffffff !important;
     transform: translateY(-1px);
 }
 
@@ -1137,11 +1129,6 @@ html {
         font-weight: 700 !important;
         box-shadow:
             inset 3px 0 0 rgba(212,136,74,.75) !important;
-    }
-
-    #categories .categories.active > .topic.active > a .cat-trigger,
-    #categories li.active > a .cat-trigger {
-        color: var(--ts-color-text) !important;
     }
 
     #categories .categories.active > .topic > a:hover {

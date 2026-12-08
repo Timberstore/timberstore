@@ -10,7 +10,6 @@
 import { SEL } from '../../core/selectors.js';
 import { TEXTS } from '../../core/texts.js';
 
-const boundForms = new WeakSet();
 const syncSteps = new WeakMap();
 
 function parse(value) {
@@ -33,7 +32,6 @@ function bind(form) {
   if (!amount || !submit) return;
   // Native carousels may clone an enhanced card without its event listeners.
   form.querySelector('.ts-qty')?.remove();
-  boundForms.add(form);
   form.dataset.tsInit = 'qty-picker';
 
   let step = parse(amount.value) || 1;
@@ -87,7 +85,6 @@ function bind(form) {
     if (e.key === 'Enter') commit();
   });
 
-  if (document.readyState !== 'complete') window.addEventListener('load', syncStep, { once: true });
 }
 
 const qtyPicker = {
@@ -95,7 +92,8 @@ const qtyPicker = {
   pages: ['*'],
   init(root) {
     root.querySelectorAll(SEL.productPurchaseForms).forEach((form) => {
-      if (boundForms.has(form)) return syncSteps.get(form)?.();
+      const syncStep = syncSteps.get(form);
+      if (syncStep) return syncStep();
       if (form.querySelector(SEL.nativeQuantity)) return;
       bind(form);
     });
@@ -111,6 +109,10 @@ export function prepareQuantities() {
   qtyPicker.init(document);
   if (observing) return;
   observing = true;
+  // The native pack add-on can update quantities before window.load.
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', () => qtyPicker.init(document), { once: true });
+  }
   new MutationObserver((mutations) => {
     const roots = new Set();
     for (const mutation of mutations) {

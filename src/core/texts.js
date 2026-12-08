@@ -66,8 +66,6 @@ export const TEXTS = {
     facebook: 'Timber Store na Facebooku',
     instagram: 'Timber Store na Instagrame',
     contactTitle: 'KONTAKTUJTE NÁS',
-    supportOpen: 'Zákaznícka podpora: dostupná',
-    supportClosed: 'Zákaznícka podpora: mimo pracovných hodín',
   },
   cart: {
     nativeDeliveryPrefix: 'Doručenie možné do:',

@@ -62,7 +62,6 @@ export const SEL = {
   orderHeaderFlags: '.orderHeader .flags',
   // Homepage banner carousel (Bootstrap 3 carousel rendered by Shoptet)
   carousel: '#carousel.carousel',
-  carouselItem: '.item',
   // Slide images; Shoptet already picks the mobile/desktop file server-side, slides 2+ are loading="lazy"
   carouselImage: '.item img',
   // Product detail gallery: main image + thumbnails (verified 2026-09-26)
@@ -148,7 +147,6 @@ export const SEL = {
   recommendationPrice: '.price-final',
   productPriceUnit: '.pr-list-unit, .ts-recommendation-unit',
   sourceProductPriceUnit: '.p-detail .price-final .pr-list-unit',
-  cartPopup: '#colorbox .advanced-order',
   productTextCards:
     ':is(.products-block, .products) :is(.product, .p), :is(.product, .p)[data-micro="product"]',
   categoryFilterBar: '#category-filter-hover',
@@ -200,7 +198,6 @@ export const SEL = {
   cartHelpEmail: '.mail a',
   checkoutDispatchLines: '.ordering-process .site-msg-custom li',
   checkoutContactRoot: '.ordering-process #content',
-  checkoutListPanel: '.ts-checkout-summary-products',
   checkoutProductParts: 'h2.h4, h4, .cart-items, .order-recapitulation',
   checkoutPriceParts: '.order-summary-item',
   checkoutNativeProductPanel: '.order-summary-top',
@@ -272,12 +269,9 @@ export const SEL = {
   cartPopupRemainderClass: 'extra-delivery-price',
   cartPopupTitle: '.cart-widget-title',
   cartPopupTitleClass: 'cart-widget-title',
-  cartPopupInner: '.popup-widget-inner',
-  cartPopupFull: '.popup-widget-inner.full',
   cartOpenBody: '.cart-window-visible',
   cartMessages: '.messages',
   cartSuccessMessage: '.msg.msg-success',
-  headerCartWrapper: '#header .header-top .click-cart',
   headerLoginPopup: '#login.popup-widget',
   headerCartPopup: '#cart-widget.popup-widget',
   headerMobileTools: '.top-navigation-bar > .container > .top-navigation-tools',
