@@ -1,0 +1,40 @@
+/* Prototype for the current full-width, one-column Apollo home hero. */
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel::after {
+  display: none;
+}
+
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel .content-wrapper-in {
+  opacity: 1;
+  transition: none;
+}
+
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel .container {
+  width: 100%;
+  max-width: none;
+}
+
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel #carousel {
+  margin-top: 0;
+  padding: 0;
+}
+
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel #carousel :is(.carousel-inner, .item, img) {
+  border-radius: 0;
+}
+
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel .banners-row > .col-sm-4:has(> .next-to-carousel-banners) {
+  height: 1px;
+  margin-top: 0;
+  overflow: hidden;
+}
+
+body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel #carousel .extended-banner-texts {
+  padding-inline: 20px;
+}
+
+@media (max-width: 767px) {
+  body.in-index.one-column-body:not(.apollo-hero-ready) .before-carousel #carousel .item:has(.extended-banner-texts) img {
+    height: 320px;
+    object-fit: cover;
+  }
+}
