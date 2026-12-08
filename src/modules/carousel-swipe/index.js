@@ -16,32 +16,34 @@ import { whenIdleAfterLoad, preloadImage } from '../../core/idle.js';
 
 const TOUCH_TRANSITION_MS = 350; // keep in sync with carousel-swipe.css
 
-function isTouchDevice() {
-  return window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
-}
-
-function preloadSlides(carousel) {
+function prepareSlides(carousel) {
+  const images = carousel.querySelectorAll(SEL.carouselImage);
+  for (const img of images) {
+    if (img.alt) img.alt = img.alt.replace(/ BLACKTEXT$/, '');
+  }
   whenIdleAfterLoad(() => {
-    carousel.querySelectorAll(SEL.carouselImage).forEach((img) => {
-      if (img.loading === 'lazy') img.loading = 'eager';
-      if (img.dataset.src && img.dataset.src !== img.src) preloadImage(img.dataset.src);
-    });
+    for (const img of images) {
+      const src = img.dataset.src;
+      if (src && src !== img.src) preloadImage(src);
+      else if (img.loading === 'lazy') img.loading = 'eager';
+    }
   });
 }
 
 function bind(carousel) {
   const $ = window.jQuery;
   // jQuery is required here: the Bootstrap carousel plugin is jQuery-based.
-  if (!$ || !$.fn.carousel) return;
+  if (!$?.fn.carousel) return;
 
   // Bootstrap 3 has one global slide duration (the fallback timer for the CSS
   // transition). #carousel is the only Bootstrap carousel on the site, and we only
   // get here when it exists.
   const Carousel = $.fn.carousel.Constructor;
-  if (isTouchDevice() && Carousel) Carousel.TRANSITION_DURATION = TOUCH_TRANSITION_MS;
+  if (Carousel && matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    Carousel.TRANSITION_DURATION = TOUCH_TRANSITION_MS;
+  }
 
   bindSwipe(carousel, (dir) => $(carousel).carousel(dir));
-  preloadSlides(carousel);
 }
 
 export default {
@@ -52,6 +54,7 @@ export default {
       if (carousel.dataset.tsInit) return;
       carousel.dataset.tsInit = 'carousel-swipe';
       carousel.classList.add('ts-carousel-swipe');
+      prepareSlides(carousel);
       bind(carousel);
     });
   },
