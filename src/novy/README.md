@@ -15,7 +15,9 @@ Demo of the same layer on a read-only copy of the shop: https://timberstore-novy
   - the visitor has the cookie `ts_novy=1` (set by `?novy=1`, cleared by `?novy=0`).
 - A normal production load (tag in `PROD`) without that cookie does nothing.
 - Inside a preview, `?novy=0` shows today's look with the same bundle, `?novy=1` turns the layer back on.
-- The bar at the bottom ("Dnešný vzhľad") leaves the preview via `?ts_preview=off`.
+- The preview shows no markers: the loader's PREVIEW badge is hidden and the bar at the bottom
+  ("Dnešný vzhľad", leaves the preview via `?ts_preview=off`) is hidden by default. Three quick taps
+  on empty space show or hide the bar until the tab is closed. `?ts_preview=off` always works.
 
 ## Files
 

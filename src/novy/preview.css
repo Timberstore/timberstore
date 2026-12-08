@@ -7,12 +7,13 @@ html.novy:has(.nv-demo.is-hidden) #back-to-top {
   bottom: 20px !important;
 }
 
-/* The loader's PREVIEW badge sits bottom-left; lift it above our bar on narrow screens. */
-@media (max-width: 640px) {
-  html.novy .ts-preview-badge {
-    bottom: 64px;
-  }
+/* The loader's PREVIEW badge is hidden in the redesign preview so the page looks like the real shop.
+   Way out of the preview: ?ts_preview=off, or the bar (three quick taps on empty space show it). */
+html.novy .ts-preview-badge {
+  display: none !important;
+}
 
+@media (max-width: 640px) {
   html.novy .nv-fab {
     bottom: 84px;
   }

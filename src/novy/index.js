@@ -533,11 +533,14 @@ function spusti() {
   };
   var bar = el('<div class="nv-demo"><span><b>Nový vzhľad</b> · náhľad, zákazníci ho nevidia</span><button type="button">Dnešný vzhľad</button></div>');
   body.appendChild(bar);
-  if (sessionStorage.getItem('nv_bar') === '0') bar.classList.add('is-hidden');
+  // hidden by default so the preview looks like the real shop
+  if (sessionStorage.getItem('nv_bar') !== '1') bar.classList.add('is-hidden');
   bar.querySelector('button').addEventListener('click', function () { location.href = spat(); });
-  // three quick taps anywhere = hide / show the bar (until the tab is closed)
+  // three quick taps on empty space = show / hide the bar (until the tab is closed)
   var tapy = [], x1 = 0, y1 = 0;
   document.addEventListener('pointerup', function (e) {
+    // taps on controls (e.g. the + of a quantity field) must not bring the bar up by accident
+    if (e.target.closest && e.target.closest('a, button, input, select, textarea, label, [role="button"]') && !bar.contains(e.target)) { tapy = []; return; }
     var t = Date.now();
     if (tapy.length && (t - tapy[tapy.length - 1] > 450 || Math.abs(e.clientX - x1) > 40 || Math.abs(e.clientY - y1) > 40)) tapy = [];
     tapy.push(t); x1 = e.clientX; y1 = e.clientY;
