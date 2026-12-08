@@ -656,3 +656,19 @@ html.novy body.type-category .sidebar-left .box-support { background: transparen
 @media (max-width: 639px) { .nv-mini { grid-template-columns: 1fr; gap: 10px; } }
 /* mobile HTML nests our home block inside the page container: no second side padding */
 @media (max-width: 991px) { html.novy main .nv-home.container { padding-left: 0 !important; padding-right: 0 !important; width: auto !important; max-width: none !important; } }
+
+/* ---------- phone: no text on top of photos ---------- */
+@media (max-width: 991px) {
+  .nv-slide img { aspect-ratio: 3 / 2; }
+}
+@media (max-width: 639px) {
+  /* small banners become a text block with the photo beside it */
+  .nv-mini__card { aspect-ratio: auto; display: grid; grid-template-columns: minmax(0, 1fr) 38%; min-height: 128px; background: var(--paper); border: 1px solid var(--line); }
+  .nv-mini__card img { position: static; grid-column: 2; grid-row: 1; width: 100%; height: 100%; min-height: 128px; object-fit: cover; object-position: 88% 50%; }
+  .nv-mini__card .nv-viz { position: static; grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 14px 12px 14px 18px; }
+  .nv-mini__card .nv-viz > * { position: static; white-space: normal; }
+  .nv-mini__card .nv-viz > .nv-viz__h { font-size: 19px !important; }
+  .nv-mini__card .nv-viz > h3.nv-viz__t { font-size: 25px !important; }
+  .nv-mini__card .nv-viz > p.nv-viz__s { font-size: 13.5px !important; }
+  .nv-mini__card .nv-viz > .nv-viz__p { font-size: 14px !important; margin-top: 4px !important; }
+}

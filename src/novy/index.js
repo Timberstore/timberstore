@@ -79,6 +79,10 @@ function spusti() {
     'uchytky_banner': { t: 'Nábytkové úchytky', p: 'Vyberte si úchytky, ktoré dokonale ladia s vaším nábytkom.', b: 'Pozrieť úchytky', pos: '72% 50%' },
     'vyklopne_zasuvky': { t: 'Výklopné zásuvky', p: 'Elegantné a praktické zásuvky do pracovnej dosky aj nábytku.', b: 'Pozrieť zásuvky', pos: '70% 50%' },
     'vysuvy_blum': { t: 'Zásuvkové výsuvy Blum', p: 'Spoľahlivé zásuvkové výsuvy pre presný chod a dlhú životnosť nábytku.', b: 'Pozrieť výsuvy', pos: '72% 50%' },
+    // the same three banners as served to a mobile user agent (different file names)
+    'uchytky_mobile': { t: 'Nábytkové úchytky', p: 'Vyberte si úchytky, ktoré dokonale ladia s vaším nábytkom.', b: 'Pozrieť úchytky', pos: '70% 50%' },
+    'elektricke_zasuvky': { t: 'Výklopné zásuvky', p: 'Elegantné a praktické zásuvky do pracovnej dosky aj nábytku.', b: 'Pozrieť zásuvky', pos: '60% 50%' },
+    'moderne_vysuvy': { t: 'Zásuvkové výsuvy Blum', p: 'Spoľahlivé zásuvkové výsuvy pre presný chod a dlhú životnosť nábytku.', b: 'Pozrieť výsuvy', pos: '60% 50%' },
     'nabytkove_zavesy': { t: 'Nábytkové závesy', img: 'b_zavesy' },
     'kuchynske_baterie': { t: 'Kuchynské batérie', img: 'b_baterie' },
     'zasuvkove_vysuvy': { t: 'Zásuvkové výsuvy', img: 'b_vysuvy' },
