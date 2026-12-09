@@ -813,3 +813,92 @@ html.novy .nv-panel .timber-real-button { background: var(--ink) !important; bac
 /* homepage H1 (the page had none): one quiet line above the hero */
 html.novy .nv-uvod h1 { font: 700 30px/1.1 Archivo, sans-serif; letter-spacing: -.02em; color: var(--ink); margin: 26px 0 18px; }
 @media (max-width: 991px) { html.novy .nv-uvod h1 { font-size: 22px; margin: 16px 0 12px; } }
+
+/* ======================================================================
+   Colour theme "Dielňa" (owner picked mock-up 1, 9. 12. 2026): white page, graphite bars,
+   one signal-orange accent for actions and prices. Default in the preview; the earlier
+   cream/brown look stays reachable with ?tema=bezova (html without .nv-dielna).
+   ====================================================================== */
+html.novy.nv-dielna {
+  --cream: #ffffff; --paper: #f4f5f6; --ink: #1e2226; --ink2: #5a6168; --line: #e2e5e8;
+  --accent: #ff5a1f; --accent-d: #e2470f; --mute: #7a8088;
+  --sage: #eef0f2; --clay: #f4f5f6; --butter: #fff1ea; --sand: #f4f5f6; --sage2: #f4f5f6; --sand2: #f4f5f6;
+}
+html.novy.nv-dielna body { background: #fff !important; }
+html.novy.nv-dielna .top-navigation-bar { background: #0f1113 !important; }
+html.novy.nv-dielna .top-navigation-bar, html.novy.nv-dielna .top-navigation-bar a, html.novy.nv-dielna .top-navigation-bar span { color: #d5d9dd !important; }
+html.novy.nv-dielna #header { background: #fff !important; border-bottom: 0; }
+/* category menu: a graphite bar with white type, orange on hover */
+html.novy.nv-dielna #navigation, html.novy.nv-dielna #navigation .navigation-in, html.novy.nv-dielna .menu-helper { background: var(--ink) !important; }
+html.novy.nv-dielna #navigation { border-top: 0; }
+html.novy.nv-dielna #navigation .menu-level-1 > li > a, html.novy.nv-dielna #navigation .menu-level-1 > li > a b, html.novy.nv-dielna #navigation .menu-level-1 > li > a span { color: #fff !important; }
+html.novy.nv-dielna #navigation .menu-level-1 > li > a svg, html.novy.nv-dielna #navigation .menu-level-1 > li > a::after { color: #aab0b6 !important; }
+html.novy.nv-dielna #navigation .menu-level-1 > li > a:hover, html.novy.nv-dielna #navigation .menu-level-1 > li:hover > a,
+html.novy.nv-dielna #navigation .menu-level-1 > li:hover > a b, html.novy.nv-dielna #navigation .menu-level-1 > li:hover > a span { color: var(--accent) !important; }
+html.novy.nv-dielna #navigation .menu-level-2, html.novy.nv-dielna #navigation .menu-level-2 a { color: var(--ink) !important; }
+html.novy.nv-dielna #navigation .menu-level-2 a:hover { color: var(--accent) !important; }
+
+/* actions: orange */
+html.novy.nv-dielna .nv-btn, html.novy.nv-dielna .nv-viz__b,
+html.novy.nv-dielna .products .product .add-to-cart-button, html.novy.nv-dielna .products .product .btn-cart,
+html.novy.nv-dielna .p-detail .add-to-cart-button, html.novy.nv-dielna .nv-panel .timber-real-button,
+html.novy.nv-dielna .listingControls .load-products, html.novy.nv-dielna .listingControls .btn {
+  background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important;
+}
+html.novy.nv-dielna .nv-slide:hover .nv-btn, html.novy.nv-dielna .nv-promo:hover .nv-btn, html.novy.nv-dielna .nv-slide--viz:hover .nv-viz__b,
+html.novy.nv-dielna .products .product .add-to-cart-button:hover, html.novy.nv-dielna .p-detail .add-to-cart-button:hover,
+html.novy.nv-dielna .nv-panel .timber-real-button:hover { background: var(--accent-d) !important; border-color: var(--accent-d) !important; }
+
+/* hero: text on a graphite column, photo beside it */
+@media (min-width: 992px) {
+  html.novy.nv-dielna body.nv-panely-ok .nv-slider { background: var(--ink); border: 0; }
+  html.novy.nv-dielna body.nv-panely-ok .nv-slide { background: var(--ink); }
+  html.novy.nv-dielna body.nv-panely-ok .nv-slide h2.nv-viz__t, html.novy.nv-dielna body.nv-panely-ok .nv-slide h2 { color: #fff !important; }
+  html.novy.nv-dielna body.nv-panely-ok .nv-slide .nv-viz > p.nv-viz__s, html.novy.nv-dielna body.nv-panely-ok .nv-slide p { color: #c3c8cd !important; }
+  html.novy.nv-dielna body.nv-panely-ok .nv-slide .nv-viz > .nv-viz__h { color: var(--accent) !important; }
+  html.novy.nv-dielna .nv-dots { background: rgba(30, 34, 38, .55); }
+  html.novy.nv-dielna .nv-dots button { background: rgba(255, 255, 255, .45); }
+}
+html.novy.nv-dielna .nv-dots button.is-on { background: var(--accent); }
+html.novy.nv-dielna .nv-viz__h { color: var(--accent) !important; }
+html.novy.nv-dielna .nv-slide.nv-slide--viz h2.nv-viz__t, html.novy.nv-dielna .nv-mini__card h3.nv-viz__t,
+html.novy.nv-dielna .nv-mini__card p.nv-viz__s { color: var(--ink) !important; }
+html.novy.nv-dielna .nv-slide.nv-slide--viz p.nv-viz__s { color: var(--ink2); }
+/* small banners: light grey card, price as an orange outline pill */
+html.novy.nv-dielna .nv-mini__card { background: var(--paper); }
+html.novy.nv-dielna .nv-mini__card .nv-viz > .nv-viz__p { border-color: var(--accent) !important; color: var(--accent) !important; background: #fff !important; }
+html.novy.nv-dielna body.nv-panely-ok .nv-mini__card { border-color: transparent; }
+
+/* panels and cards: cool grey instead of cream, no borders on the grey */
+html.novy.nv-dielna .nv-panel { border-color: transparent; }
+html.novy.nv-dielna .benefitBanner { border-color: transparent; }
+html.novy.nv-dielna .benefitBanner__picture img { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+html.novy.nv-dielna .products .product .p:hover { box-shadow: 0 14px 30px -18px rgba(15, 17, 19, .35) !important; border-color: #cfd3d7 !important; }
+html.novy.nv-dielna .nv-tile:hover { box-shadow: 0 14px 30px -18px rgba(15, 17, 19, .4); }
+html.novy.nv-dielna .nv-tile__img { background: #2a2e33; }
+html.novy.nv-dielna .products .product .price-final, html.novy.nv-dielna .products .product .price-final strong, html.novy.nv-dielna .products .product .prices strong { color: var(--ink) !important; }
+
+/* quiet text: neutral grey instead of warm brown */
+html.novy.nv-dielna .products .product .price-additional, html.novy.nv-dielna .products .product .p-tools,
+html.novy.nv-dielna .products .product .p-code, html.novy.nv-dielna .products .product .ts-product-meta,
+html.novy.nv-dielna .products .product .prices .price-additional, html.novy.nv-dielna .products .product .prices .price-additional *,
+html.novy.nv-dielna .products .product .p-code a, html.novy.nv-dielna .products .product .p-code span, html.novy.nv-dielna .p-detail-info a,
+html.novy.nv-dielna .breadcrumbs, html.novy.nv-dielna .breadcrumbs a, html.novy.nv-dielna .breadcrumbs span,
+html.novy.nv-dielna .p-detail-info, html.novy.nv-dielna .detail-price-block .price-additional, html.novy.nv-dielna .detail-grid-title,
+html.novy.nv-dielna .shp-tab-link, html.novy.nv-dielna .nv-filtre__lbl, html.novy.nv-dielna .nv-fx__lbl,
+html.novy.nv-dielna .nv-chip small, html.novy.nv-dielna .nv-c small, html.novy.nv-dielna .nv-c .nv-u,
+html.novy.nv-dielna .nv-pill i, html.novy.nv-dielna .nv-pill small, html.novy.nv-dielna .nv-sec h3 small { color: var(--mute) !important; }
+html.novy.nv-dielna .nv-fx__bar { border-top-color: var(--line); }
+html.novy.nv-dielna .nv-sec { border-bottom-color: var(--line); }
+html.novy.nv-dielna .nv-tgl { background: #d3d7db; }
+
+/* footer: graphite, light grey type */
+html.novy.nv-dielna #footer { background: #15181b !important; }
+html.novy.nv-dielna #footer, html.novy.nv-dielna #footer a, html.novy.nv-dielna #footer h3, html.novy.nv-dielna #footer h4, html.novy.nv-dielna #footer p,
+html.novy.nv-dielna #footer span, html.novy.nv-dielna #footer strong, html.novy.nv-dielna #footer li { color: #d5d9dd !important; }
+html.novy.nv-dielna #footer a:hover { color: var(--accent) !important; }
+html.novy.nv-dielna .nv-info::before { background: var(--ink); }
+/* popular categories: white cards on the grey panel (the module alternates warm tints) */
+html.novy.nv-dielna .timber-categories-banner__item { background: #fff !important; border: 1px solid transparent !important; transition: border-color .2s, box-shadow .2s; }
+html.novy.nv-dielna .timber-categories-banner__item:hover { border-color: var(--line) !important; box-shadow: 0 12px 26px -18px rgba(15, 17, 19, .35); }
+html.novy.nv-dielna #footer .btn, html.novy.nv-dielna #footer a.btn { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }

@@ -21,6 +21,11 @@ var zapnute = (function () {
   return !!loader.preview || c === '1';
 })();
 if (zapnute) html.classList.add('novy');
+// Colour theme (owner picked "Dielňa", 9. 12. 2026): white, graphite, signal orange. Default.
+// ?tema=bezova shows the earlier cream/brown look (kept for comparison); the choice lasts for the tab.
+var tema = (location.search.match(/[?&]tema=(dielna|bezova)/) || [])[1];
+try { if (tema) sessionStorage.setItem('nv_tema', tema); else tema = sessionStorage.getItem('nv_tema'); } catch (e) {}
+if (zapnute && tema !== 'bezova') html.classList.add('nv-dielna');
 
 function spusti() {
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -703,7 +708,7 @@ function spusti() {
     u.searchParams.set('ts_preview', 'off');
     return u.pathname + u.search;
   };
-  var bar = el('<div class="nv-demo"><span><b>Nový vzhľad</b> · náhľad, zákazníci ho nevidia</span><button type="button">Dnešný vzhľad</button></div>');
+  var bar = el('<div class="nv-demo"><span><b>Nový vzhľad</b> · náhľad, zákazníci ho nevidia</span><a href="?tema=' + (tema === 'bezova' ? 'dielna' : 'bezova') + '">' + (tema === 'bezova' ? 'Farby Dielňa' : 'Pôvodné farby') + '</a><button type="button">Dnešný vzhľad</button></div>');
   body.appendChild(bar);
   // hidden by default so the preview looks like the real shop
   if (sessionStorage.getItem('nv_bar') !== '1') bar.classList.add('is-hidden');
