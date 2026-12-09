@@ -552,6 +552,8 @@ function spusti() {
         if (skQ) skQ.addEventListener('click', function () { setTimeout(skPrepocet, 60); });
         skPrepocet();
       }
+      // the central-warehouse note goes into this box (defined further down in spusti)
+      if (typeof poznamkaCentralny === 'function') poznamkaCentralny();
 
       if (panel && !$('.nv-plus')) {
         var dost = $('.availability-value'), dor = $('.delivery-time-block .ts-product-delivery, .delivery-time');
@@ -619,13 +621,14 @@ function spusti() {
   var poznamkaCentralny = function () {
     if (!infoText || !/centr/i.test(infoText) || $('.nv-pozn')) return;
     var lab = $('.p-info-wrapper .availability-label'), box = $('.nv-sklady');
+    if (!box && lab) return; // product page not built yet; the stock box calls this again
     var delene = box && box.querySelector('.nv-sklady__r');
     if (!delene && !(lab && /centráln/i.test(lab.textContent))) return;
     var veta = (infoText.match(/^[^.]*\./) || [infoText])[0], mail = (infoText.match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [])[0];
     var p = el('<p class="nv-pozn"><span class="nv-pozn__i" aria-hidden="true">i</span><span>' + esc(veta) +
       (mail ? ' Otázky k objednávke: <a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : '') + '</span></p>');
     if (box) box.insertBefore(p, box.querySelector('.nv-sklady__msg'));
-    else { var kam = $('.p-info-wrapper .add-to-cart'); if (kam) kam.insertAdjacentElement('beforebegin', p); }
+    else { var kam = $('#product-detail-form .add-to-cart'); if (kam) kam.insertAdjacentElement('beforebegin', p); }
   };
   if (infoText && /centr/i.test(infoText)) {
     html.classList.add('nv-bez-info-listy');
