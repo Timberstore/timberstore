@@ -109,7 +109,7 @@ function spusti() {
       ['s', 150, 410, 34, 'a balík príde ešte pred Vianocami'],
       ['b', 150, 480, 30, 'Do obchodu']] },
     { img: 'v_stolari', href: '/kontakty/', pos: '85% 60%', els: [
-      ['t', 150, 140, 92, 'Nie sme len e-shop.<br><b>Sme stolári.</b>'],
+      ['t', 150, 140, 92, 'Nie sme len <span style="white-space:nowrap">e-shop.</span><br><b>Sme stolári.</b>'],
       ['s', 150, 360, 34, 'Kovanie, ktoré predávame, používame aj vo vlastnej výrobe. Radi poradíme, čo sa osvedčilo.', 760],
       ['b', 150, 490, 30, 'Napíšte nám']] }
   ];

@@ -758,13 +758,33 @@ html.novy .nv-panel .timber-real-box { background: none !important; padding: 0 !
 html.novy .nv-panel .timber-real-inner { align-items: center !important; gap: 48px !important; }
 html.novy .nv-panel .timber-real-image img { border-radius: 20px; }
 html.novy .nv-panel .timber-real-button { background: var(--ink) !important; background-image: none !important; color: #fff !important; border-radius: 999px !important; padding: 13px 22px !important; font: 700 15px Archivo, sans-serif !important; box-shadow: none !important; }
-/* hero as bento: slider left, the two small banners stacked right */
+/* hero (owner, 9. 12.: "every banner text is a different size"): one layout and one type scale for
+   all banners. Text sits on its own plain column, the photo beside it, nothing scales with the box. */
 @media (min-width: 992px) {
-  html.novy body.nv-panely-ok .nv-home { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
-  html.novy body.nv-panely-ok .nv-home > :only-child { grid-column: 1 / -1; }
-  html.novy body.nv-panely-ok .nv-home .nv-slider { aspect-ratio: auto; height: 100%; min-height: 360px; }
-  html.novy body.nv-panely-ok .nv-home .nv-mini { grid-template-columns: 1fr; margin: 0; gap: 16px; }
-  html.novy body.nv-panely-ok .nv-slide:not(.nv-slide--viz) h2 { font-size: 50px !important; }
+  html.novy body.nv-panely-ok .nv-slider { aspect-ratio: auto; height: 420px; container-type: normal; background: var(--paper); border: 1px solid var(--line); }
+  html.novy body.nv-panely-ok .nv-slide { display: grid; grid-template-columns: 42% 58%; background: var(--paper); }
+  html.novy body.nv-panely-ok .nv-slide img { position: relative; grid-column: 2; grid-row: 1; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50% !important; transform: none !important; }
+  html.novy body.nv-panely-ok .nv-slide .nv-viz, html.novy body.nv-panely-ok .nv-slide__txt { position: static; grid-column: 1; grid-row: 1; transform: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; padding: 0 40px 0 52px; max-width: none; }
+  html.novy body.nv-panely-ok .nv-slide .nv-viz > * { position: static !important; font-size: inherit; white-space: normal !important; width: auto !important; margin: 0 !important; }
+  html.novy body.nv-panely-ok .nv-slide .nv-viz > .nv-viz__h, html.novy body.nv-panely-ok .nv-mini__card .nv-viz > .nv-viz__h { font-size: 26px !important; }
+  html.novy body.nv-panely-ok .nv-slide h2.nv-viz__t, html.novy body.nv-panely-ok .nv-slide h2 { font: 400 50px/1.02 Archivo, sans-serif !important; letter-spacing: -.025em !important; margin: 0 !important; }
+  html.novy body.nv-panely-ok .nv-slide h2 b { font-weight: 700; }
+  html.novy body.nv-panely-ok .nv-slide:not(.nv-slide--viz) h2 { font-weight: 700 !important; }
+  html.novy body.nv-panely-ok .nv-slide .nv-viz > p.nv-viz__s, html.novy body.nv-panely-ok .nv-slide p { font: 400 17px/1.45 Inter, sans-serif !important; color: var(--ink2) !important; margin: 0 !important; }
+  html.novy body.nv-panely-ok .nv-slide .nv-viz > .nv-viz__b, html.novy body.nv-panely-ok .nv-slide .nv-btn { font: 700 15px Archivo, sans-serif !important; padding: 13px 22px !important; margin-top: 6px !important; }
+  html.novy body.nv-panely-ok .nv-dots { right: 20px; bottom: 18px; }
+
+  html.novy body.nv-panely-ok .nv-mini { grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 0; }
+  html.novy body.nv-panely-ok .nv-mini__card { aspect-ratio: auto; height: 210px; display: grid; grid-template-columns: 56% 44%; background: var(--paper); border: 1px solid var(--line); container-type: normal; }
+  html.novy body.nv-panely-ok .nv-mini__card img { position: relative; grid-column: 2; grid-row: 1; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz { position: static; grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 0 24px 0 30px; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > * { position: static !important; white-space: normal !important; margin: 0 !important; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > .nv-viz__h { font-size: 22px !important; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > h3.nv-viz__t { font: 400 32px/1.02 Archivo, sans-serif !important; letter-spacing: -.025em !important; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > h3.nv-viz__t b { font-weight: 700; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > p.nv-viz__s { font: 400 15px/1.45 Inter, sans-serif !important; color: var(--ink2) !important; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > p.nv-viz__s b { color: var(--ink); font-weight: 600; }
+  html.novy body.nv-panely-ok .nv-mini__card .nv-viz > .nv-viz__p { font: 700 15px Archivo, sans-serif !important; padding: 8px 16px !important; margin-top: 4px !important; }
 }
 @media (max-width: 991px) {
   html.novy .nv-panely { gap: 14px; padding-top: 14px !important; }
