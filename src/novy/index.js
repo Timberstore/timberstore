@@ -605,15 +605,31 @@ function spusti() {
   if (!infoText) infoText = 'Produkty z centrálneho skladu expedujeme spravidla do 5 pracovných dní. V prípade akýchkoľvek otázok nás neváhajte kontaktovať na info@timberstore.sk';
   var oznacCentralny = function () {
     if (!infoText || !/centr/i.test(infoText)) return;
-    $$('.availability-label, .nv-centralny').forEach(function (n) {
-      if (n.hasAttribute('data-nv-info') || !(n.classList.contains('nv-centralny') || /centráln/i.test(n.textContent))) return;
+    // product cards and lists only; the product page shows the note as text (below)
+    $$('.availability-label').forEach(function (n) {
+      if (n.hasAttribute('data-nv-info') || n.closest('.p-info-wrapper, .nv-sklady') || !/centráln/i.test(n.textContent)) return;
       n.setAttribute('data-nv-info', infoText);
       n.setAttribute('tabindex', '0');
       n.classList.add('nv-info');
     });
   };
+  // Owner (9. 12.): customers call asking why a central-warehouse order has not shipped yet, so on the
+  // product page the notice stays visible – one quiet line, only where the product (or part of the
+  // order) comes from the central warehouse.
+  var poznamkaCentralny = function () {
+    if (!infoText || !/centr/i.test(infoText) || $('.nv-pozn')) return;
+    var lab = $('.p-info-wrapper .availability-label'), box = $('.nv-sklady');
+    var delene = box && box.querySelector('.nv-sklady__r');
+    if (!delene && !(lab && /centráln/i.test(lab.textContent))) return;
+    var veta = (infoText.match(/^[^.]*\./) || [infoText])[0], mail = (infoText.match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [])[0];
+    var p = el('<p class="nv-pozn"><span class="nv-pozn__i" aria-hidden="true">i</span><span>' + esc(veta) +
+      (mail ? ' Otázky k objednávke: <a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : '') + '</span></p>');
+    if (box) box.insertBefore(p, box.querySelector('.nv-sklady__msg'));
+    else { var kam = $('.p-info-wrapper .add-to-cart'); if (kam) kam.insertAdjacentElement('beforebegin', p); }
+  };
   if (infoText && /centr/i.test(infoText)) {
     html.classList.add('nv-bez-info-listy');
+    poznamkaCentralny();
     oznacCentralny();
     new MutationObserver(function () { clearTimeout(oznacCentralny.t); oznacCentralny.t = setTimeout(oznacCentralny, 150); })
       .observe(body, { childList: true, subtree: true });
