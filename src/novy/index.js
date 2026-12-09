@@ -729,6 +729,8 @@ function spusti() {
             }).join('') + '</div><div class="nv-kp__spolu" hidden></div></section>');
           zalozky.insertAdjacentElement('beforebegin', kp);
           kpN.classList.add('nv-kp-src'); kpZ.classList.add('nv-kp-src');
+          // the blank lines that separated the list from the text above it
+          for (var kpB = kpN.previousSibling; kpB && (kpB.tagName === 'BR' || (kpB.nodeType === 3 && !kpB.textContent.trim())); kpB = kpB.previousSibling) if (kpB.tagName === 'BR') kpB.classList.add('nv-kp-src');
           var karty = $$('.nv-kp__d', kp);
           diely.forEach(function (d, i) { d.el = karty[i]; });
 
@@ -811,6 +813,15 @@ function spusti() {
               } else nacitajCeny();
             }).catch(function () {});
         }
+      }
+
+      // A description of a sentence or two must not leave an empty column beside the parameters:
+      // such a product gets the text on top and the parameters across the full width.
+      if (opis && opis.parentNode && !opis.parentNode.classList.contains('nv-opis-kratky')) {
+        var opisTxt = [].slice.call(opis.childNodes).filter(function (n) { return !(n.nodeType === 1 && (n.classList.contains('nv-kp-src') || /^H\d$/.test(n.tagName))); })
+          .map(function (n) { return n.textContent; }).join(' ').replace(/\s+/g, ' ').trim();
+        var opisMedia = [].some.call(opis.querySelectorAll('img, table, iframe, video'), function (m) { return !m.closest('.nv-kp-src'); });
+        if (opisTxt.length < 240 && !opisMedia) opis.parentNode.classList.add('nv-opis-kratky');
       }
 
       // Parameters: the measurable ones as tiles, the full table behind one button.

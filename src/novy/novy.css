@@ -947,3 +947,9 @@ html.novy .extended-description:not(.nv-par-zbalene) .nv-par__viac { margin-bott
   .nv-kp__cena { font-size: 26px; }
   html.novy .nv-kp__btn { justify-content: center; }
 }
+
+/* short description (a sentence or two): text on top, parameters across the full width */
+html.novy .description-inner.nv-opis-kratky { display: block !important; }
+html.novy .nv-opis-kratky > .basic-description, html.novy .nv-opis-kratky > .extended-description { float: none !important; width: auto !important; max-width: none !important; flex: none !important; }
+html.novy .nv-opis-kratky > .basic-description { font-size: 15px; line-height: 1.5; }
+html.novy .nv-opis-kratky > .extended-description { border-left: 0 !important; margin-top: 22px !important; }
