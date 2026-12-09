@@ -709,3 +709,83 @@ html.novy .nv-pozn a { color: inherit; text-decoration: underline; text-underlin
   html.novy .benefitBanner__picture img { width: 100% !important; height: 100% !important; object-fit: contain; mix-blend-mode: multiply; }
 }
 @media (max-width: 700px) { html.novy .benefitBanner { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- homepage in panels (mock-up 6, 9. 12. 2026) ---------- */
+html.novy { --sage2: #e9ebe0; --sand2: #f3eadc; }
+html.novy .nv-skryte { display: none !important; }
+html.novy .nv-panely { display: flex; flex-direction: column; gap: 24px; padding-top: 24px !important; padding-bottom: 40px !important; }
+.nv-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 28px; padding: 36px 40px; }
+.nv-panel:not(:has(> :not(.nv-panel__head))) { display: none; }
+.nv-panel--sage { background: var(--sage2); border-color: transparent; }
+.nv-panel--sand { background: var(--sand2); border-color: transparent; }
+.nv-panel--tight { padding: 22px 28px; }
+.nv-panel--bare { background: none; border: 0; padding: 0; }
+.nv-panel__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 22px; }
+.nv-panel__head h2 { margin: 0 !important; font: 800 30px/1.1 Archivo, sans-serif !important; letter-spacing: -.02em; color: var(--ink) !important; text-align: left !important; text-transform: none !important; }
+.nv-panel__head a { flex: none; font: 600 14px Inter, sans-serif; color: var(--accent) !important; text-decoration: none !important; }
+.nv-panel__head a:hover { text-decoration: underline !important; }
+/* moved Shoptet blocks lose their own frame, spacing and titles inside a panel */
+html.novy .nv-panel .content-wrapper, html.novy .nv-panel .content-wrapper-in, html.novy .nv-panel .container,
+html.novy .nv-panel .benefitBanner, html.novy .nv-panel .welcome-wrapper, html.novy .nv-panel .timber-categories-banner {
+  width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important;
+}
+html.novy .nv-panel .homepage-group-title, html.novy .nv-panel .timber-categories-banner__title, html.novy .nv-panel .ts-instagram__heading { display: none !important; }
+html.novy .nv-panel .nv-tiles { margin: 0 0 14px; }
+html.novy .nv-panel .nv-roztec { margin: 0 !important; }
+/* product tabs */
+.nv-tabs { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+.nv-tab { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 18px; font: 700 15px Archivo, sans-serif; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.nv-tab:hover { border-color: var(--ink2); }
+.nv-tab.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+html.novy .nv-panel .nv-tabpanel:not(.is-on) { display: none !important; }
+html.novy .nv-panel .products-block { margin: 0 !important; }
+/* tips: four upright cards in one row */
+.nv-tipy { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.nv-tipy .nv-promo { display: flex; flex-direction: column; min-height: 0; background: var(--paper); border-radius: 20px; }
+.nv-tipy .nv-promo__img { aspect-ratio: 4 / 3; }
+.nv-tipy .nv-promo__txt { flex: 1; padding: 18px 18px 20px; }
+.nv-tipy .nv-promo b { font-size: 20px; margin-bottom: 8px; }
+.nv-tipy .nv-promo li { font-size: 13.5px; }
+/* Bootstrap's clearfix ::before/::after would become grid / flex items */
+html.novy .nv-home::before, html.novy .nv-home::after, html.novy .nv-panely::before, html.novy .nv-panely::after { display: none !important; content: none !important; }
+/* FAQ in the house style: dark active tab, no orange bars */
+html.novy .nv-panel .faq-content, html.novy .nv-panel .faq-content .tabs-content { background: none !important; }
+html.novy .nv-panel .faq-side-list__item { border-radius: 999px !important; color: var(--ink) !important; font: 600 14px Inter, sans-serif !important; }
+html.novy .nv-panel .faq-side-list__item.is-active { background: var(--ink) !important; background-image: none !important; color: #fff !important; }
+html.novy .nv-panel .faq-content-title { background: none !important; background-image: none !important; color: var(--ink) !important; font: 700 18px Archivo, sans-serif !important; padding: 2px 0 12px !important; }
+/* about block: the panel is the card, the old box only lays out text and photo */
+html.novy .nv-panel .timber-real-box { background: none !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; border: 0 !important; }
+html.novy .nv-panel .timber-real-inner { align-items: center !important; gap: 48px !important; }
+html.novy .nv-panel .timber-real-image img { border-radius: 20px; }
+html.novy .nv-panel .timber-real-button { background: var(--ink) !important; background-image: none !important; color: #fff !important; border-radius: 999px !important; padding: 13px 22px !important; font: 700 15px Archivo, sans-serif !important; box-shadow: none !important; }
+/* hero as bento: slider left, the two small banners stacked right */
+@media (min-width: 992px) {
+  html.novy body.nv-panely-ok .nv-home { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+  html.novy body.nv-panely-ok .nv-home > :only-child { grid-column: 1 / -1; }
+  html.novy body.nv-panely-ok .nv-home .nv-slider { aspect-ratio: auto; height: 100%; min-height: 360px; }
+  html.novy body.nv-panely-ok .nv-home .nv-mini { grid-template-columns: 1fr; margin: 0; gap: 16px; }
+  html.novy body.nv-panely-ok .nv-slide:not(.nv-slide--viz) h2 { font-size: 50px !important; }
+}
+@media (max-width: 991px) {
+  html.novy .nv-panely { gap: 14px; padding-top: 14px !important; }
+  .nv-panel { padding: 22px 18px; border-radius: 22px; }
+  .nv-panel--tight { padding: 18px 14px; }
+  .nv-panel--bare { padding: 0; }
+  .nv-panel__head { margin-bottom: 16px; }
+  .nv-panel__head h2 { font-size: 24px !important; }
+  .nv-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -18px; padding-right: 18px; }
+  .nv-tab { flex: none; padding: 9px 15px; font-size: 14px; }
+  .nv-tipy { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .nv-tipy .nv-promo b { font-size: 17px; }
+  .nv-tipy .nv-promo__txt { padding: 14px; }
+  .nv-tipy .nv-promo ul { display: none; }
+}
+@media (max-width: 991px) {
+  /* popular categories as compact rows, not twelve tall tiles */
+  html.novy .nv-panel .timber-categories-banner__grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  html.novy .nv-panel .timber-categories-banner__item { flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 8px !important; min-height: 60px !important; height: auto !important; aspect-ratio: auto !important; padding: 8px 10px !important; text-align: left !important; border-radius: 14px !important; }
+  html.novy .nv-panel .timber-categories-banner__item img { flex: none; width: 42px !important; height: 42px !important; max-height: none !important; object-fit: contain; margin: 0 !important; }
+  html.novy .nv-panel .timber-categories-banner__item span { font-size: 13px !important; line-height: 1.2 !important; margin: 0 !important; }
+  html.novy .nv-panel .nv-tiles .nv-tile__img { aspect-ratio: 16 / 9; }
+  html.novy .nv-panel .timber-real-text, html.novy .nv-panel .timber-real-text * { text-align: left !important; }
+}

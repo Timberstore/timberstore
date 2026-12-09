@@ -420,6 +420,95 @@ function spusti() {
     document.addEventListener('keydown', escFn);
   }
 
+  /* ---------- homepage in panels (owner picked mock-up 6 on 9. 12. 2026) ----------
+     Shoptet renders ~15 blocks straight after each other. Here each topic gets its own rounded panel,
+     in a fixed order, with the same gap between panels. Blocks are moved, never rebuilt: content and
+     links stay Shoptet's. Idempotent: runs again when late blocks (Instagram, categories) appear. */
+  var PANELY = [
+    ['vyhody', 'nv-panel--sage nv-panel--tight', ''],
+    ['kategorie', '', 'Nakupujte podľa kategórie'],
+    ['roztec', 'nv-panel--bare', ''],
+    ['produkty', '', ''],
+    ['tipy', 'nv-panel--sand', 'Tipy z dielne'],
+    ['onas', '', ''],
+    ['faq', 'nv-panel--sage', 'Často kladené otázky'],
+    ['znacky', '', 'Značky, ktorým dôverujeme'],
+    ['instagram', '', 'Sledujte nás na Instagrame']
+  ];
+  function prazdny(z) {
+    return !Array.prototype.some.call(z.querySelectorAll('*'), function (e) {
+      if (/^(SCRIPT|STYLE|NOSCRIPT|LINK|META|TEMPLATE)$/.test(e.tagName)) return false;
+      return /^(IMG|SVG|IFRAME|VIDEO|INPUT|BUTTON|SELECT|TEXTAREA|PICTURE)$/.test(e.tagName) || (!e.children.length && e.textContent.trim());
+    });
+  }
+  function panely() {
+    var home = $('.nv-home');
+    if (!home) return;
+    var wrap = $('.nv-panely');
+    if (!wrap) {
+      wrap = el('<div class="container nv-panely">' + PANELY.map(function (q) {
+        return '<section class="nv-panel ' + q[1] + '" data-nvp="' + q[0] + '">' + (q[2] ? '<div class="nv-panel__head"><h2>' + q[2] + '</h2></div>' : '') + '</section>';
+      }).join('') + '</div>');
+      home.insertAdjacentElement('afterend', wrap);
+      body.classList.add('nv-panely-ok');
+    }
+    var P = function (id) { return wrap.querySelector('[data-nvp="' + id + '"]'); };
+    var stare = [];
+    var daj = function (id, n) {
+      if (!n || wrap.contains(n)) return;
+      var z = n.parentElement && n.parentElement.closest('.content-wrapper');
+      P(id).appendChild(n);
+      if (z && stare.indexOf(z) < 0) stare.push(z);
+    };
+    daj('vyhody', $('.benefitBanner'));
+    daj('kategorie', $('.nv-home .nv-tiles'));
+    daj('kategorie', $('.timber-categories-banner'));
+    daj('roztec', $('.nv-roztec'));
+    // three product carousels -> one panel with tabs
+    var pp = P('produkty');
+    [1, 2, 3].forEach(function (i) {
+      var blok = $('#products-' + i), nad = $('.homepage-products-heading-' + i);
+      if (!blok || wrap.contains(blok)) return;
+      var tabs = pp.querySelector('.nv-tabs') || pp.insertBefore(el('<div class="nv-panel__head nv-tabs" role="tablist"></div>'), pp.firstChild);
+      var prvy = !tabs.children.length;
+      var t = el('<button type="button" role="tab" class="nv-tab' + (prvy ? ' is-on' : '') + '" aria-selected="' + prvy + '">' + esc(nad ? nad.textContent.trim() : 'Produkty') + '</button>');
+      tabs.appendChild(t);
+      if (nad) { nad.classList.add('nv-skryte'); daj('produkty', nad); }
+      daj('produkty', blok);
+      blok.classList.add('nv-tabpanel');
+      blok.classList.toggle('is-on', prvy);
+      t.addEventListener('click', function () {
+        $$('.nv-tab', tabs).forEach(function (b) { b.classList.toggle('is-on', b === t); b.setAttribute('aria-selected', b === t); });
+        $$('.nv-tabpanel', pp).forEach(function (b) { b.classList.toggle('is-on', b === blok); });
+        // Swiper measured the hidden carousel as 0 px wide
+        $$('.swiper-container', blok).forEach(function (c) { if (c.swiper && c.swiper.update) c.swiper.update(); });
+        window.dispatchEvent(new Event('resize'));
+      });
+    });
+    // both promo pairs -> one row of tips; the service cards below repeat the same three products
+    var tipy = P('tipy'), grid = tipy.querySelector('.nv-tipy') || tipy.appendChild(el('<div class="nv-tipy"></div>'));
+    $$('.nv-promos').forEach(function (g) {
+      if (wrap.contains(g)) return;
+      var z = g.closest('.content-wrapper');
+      $$('.nv-promo', g).forEach(function (a) { grid.appendChild(a); });
+      g.remove();
+      if (z && stare.indexOf(z) < 0) stare.push(z);
+    });
+    var sluzby = $('.service-block');
+    if (sluzby && grid.children.length) sluzby.classList.add('nv-skryte');
+    daj('onas', $('.homepage-box.welcome-wrapper'));
+    daj('faq', $('.faq-block'));
+    daj('znacky', $('.partners-block'));
+    var ig = $('.instagram-block');
+    if (ig && !wrap.contains(ig)) {
+      var prof = ig.querySelector('a.instagram-follow-btn, .ts-instagram__heading a');
+      var hd = P('instagram').querySelector('.nv-panel__head');
+      if (prof && hd && !hd.querySelector('a')) hd.appendChild(el('<a href="' + esc(prof.getAttribute('href')) + '" target="_blank" rel="noopener">Instagram →</a>'));
+      daj('instagram', ig);
+    }
+    stare.forEach(function (z) { if (prazdny(z)) z.classList.add('nv-skryte'); });
+  }
+
   function vylepsi() {
     /* ---------- úvod: blok „Úchytky podľa rozteče“ ---------- */
     if (ma('in-index')) {
@@ -434,6 +523,8 @@ function spusti() {
           '<div class="nv-chips">' + chips + '<a class="nv-chip" href="/uchytky/">Všetky úchytky →</a></div></div></section>'));
       }
     }
+
+    if (ma('in-index')) { panely(); setTimeout(panely, 900); setTimeout(panely, 2600); }
 
     /* ---------- kategória (aj stránky ako /128/): banner + rýchle filtre ---------- */
     if (ma('type-category') || ma('type-manufacturer-detail')) {
