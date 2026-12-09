@@ -514,6 +514,8 @@ function spusti() {
       // Two warehouses. Shoptet shows one number = own warehouse (Dolný Hričov) + the supplier's central
       // warehouse, under "Skladom" with the fast delivery date, and refuses more pieces than that number
       // without a word. Split the number so the promise is true and say what happens with a larger order.
+      // Owner's wish (9. 12.): informative, not discouraging - lead with the total Shoptet shows, the
+      // rows only say how fast each part ships, no warning colours.
       // The own-warehouse count is the hidden parameter "#sklad-hricov" (to be sent by Mergado);
       // ?hricov=N fakes it on any product for a demo.
       var skSpolu = 0;
@@ -527,17 +529,16 @@ function spusti() {
         var skDelene = skTu > 0 && skTu < skSpolu && !!skLab && /skladom/i.test(skLab.textContent);
         var LEHOTA = 'spravidla do 5 pracovných dní'; // the shop's own wording for the central warehouse
         var skBlok = el('<div class="nv-sklady">' + (skDelene ?
-          '<div class="nv-sklady__r is-tu"><span><b>' + skTu + ' ks</b> skladom</span><small>odosielame hneď</small></div>' +
-          '<div class="nv-sklady__r"><span><b>' + (skSpolu - skTu) + ' ks</b> v centrálnom sklade</span><small>expedujeme ' + LEHOTA + '</small></div>' : '') +
+          '<div class="nv-sklady__r is-tu"><span>Odosielame hneď</span><b>' + skTu + ' ks</b></div>' +
+          '<div class="nv-sklady__r"><span>Odosielame ' + LEHOTA + '</span><b>' + (skSpolu - skTu) + ' ks</b></div>' : '') +
           '<p class="nv-sklady__msg" hidden></p></div>');
         var skKam = skMnoz.closest('.add-to-cart');
         if (skKam) skKam.insertAdjacentElement('beforebegin', skBlok); else skDost.insertAdjacentElement('afterend', skBlok);
-        if (skDelene && skPoc) skPoc.textContent = '(' + skTu + ' ks)';
         var skMsg = skBlok.querySelector('.nv-sklady__msg');
         var skPrepocet = function () {
           var n = parseInt(skMnoz.value, 10) || 1, viac = n > skSpolu, neskor = skDelene && n > skTu && !viac;
-          var t = viac ? 'Na sklade je spolu ' + skSpolu + ' ks, viac sa teraz objednať nedá.'
-            : neskor ? skTu + ' ks máme skladom, ' + (n - skTu) + ' ks príde z centrálneho skladu. Celú objednávku odošleme naraz, ' + LEHOTA + '.' : '';
+          var t = viac ? 'Teraz vieme dodať ' + skSpolu + ' ks. Ak potrebujete viac, napíšte nám.'
+            : neskor ? n + ' ks pošleme v jednom balíku, ' + LEHOTA + '.' : '';
           skMsg.textContent = t;
           skMsg.hidden = !t;
           skMsg.classList.toggle('is-err', viac);
