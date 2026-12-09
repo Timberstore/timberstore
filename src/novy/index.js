@@ -598,7 +598,11 @@ function spusti() {
   // Shoptet admin › informačná správa) is shown only where it applies: behind an (i) next to
   // "Centrálny sklad" and the central row of the stock split. Its text is read from the page,
   // so an edit in the admin shows up here too.
+  // A visitor who closed the bar once no longer gets it in the HTML (Shoptet cookie), so keep the
+  // last seen text and fall back to the shop's current wording.
   var infoBar = $('.site-msg.information'), infoText = infoBar && (infoBar.querySelector('.text') || infoBar).textContent.replace(/\s+/g, ' ').trim();
+  try { if (infoText) localStorage.setItem('nv_info_centralny', infoText); else infoText = localStorage.getItem('nv_info_centralny'); } catch (e) {}
+  if (!infoText) infoText = 'Produkty z centrálneho skladu expedujeme spravidla do 5 pracovných dní. V prípade akýchkoľvek otázok nás neváhajte kontaktovať na info@timberstore.sk';
   var oznacCentralny = function () {
     if (!infoText || !/centr/i.test(infoText)) return;
     $$('.availability-label, .nv-centralny').forEach(function (n) {
