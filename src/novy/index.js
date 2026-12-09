@@ -175,6 +175,8 @@ function spusti() {
     // .banners-row instead, and .banners-benefits-block is only built later by a script.
     var box = $('.homepage-box.before-carousel') || $('.row.banners-row') || $('.banners-benefits-block');
     if (!box) return;
+    // The homepage had no H1 (audit 9. 12.). Same words as the page title.
+    if (!document.querySelector('h1')) box.insertAdjacentElement('beforebegin', el('<div class="container nv-uvod"><h1>Nábytkové kovanie, výsuvy a úchytky</h1></div>'));
     box.insertAdjacentElement('beforebegin', el('<div class="container nv-home">' +
       (slides ? '<div class="nv-slider">' + slides + dots + '</div>' : '') +
       (mini.length ? '<div class="nv-mini">' + mini.map(miniKarta).join('') + '</div>' : '') +
@@ -198,6 +200,41 @@ function spusti() {
     auto();
   }
   if (ma('in-index')) domov();
+
+  /* ---------- WEBP: own copies of the heavy images uploaded to Shoptet documents ----------
+     Shoptet's CDN already sends banners, category and product images as WebP. Files uploaded to
+     "documents" come as the original PNG/JPG (up to 1.6 MB each). Same pictures, resized, from this repo.
+     Every one of these images is loading="lazy", so the swap happens before the original is fetched.
+     A file not in the list (Daniel uploads a new one) simply stays as it is. */
+  var WEBP = {
+    'Najoblubenejsie Kategorie/Knopky.jpg': 'k_knopky', 'Najoblubenejsie Kategorie/Uchytky.jpg': 'k_uchytky',
+    'Najoblubenejsie Kategorie/Smetne kose.jpg': 'k_smetne_kose', 'Najoblubenejsie Kategorie/Organizer.jpg': 'k_organizer',
+    'Najoblubenejsie Kategorie/Stolove Nohy.jpg': 'k_stolove_nohy', 'Najoblubenejsie Kategorie/Drezy.jpg': 'k_drezy',
+    'Najoblubenejsie Kategorie/Baterie.jpg': 'k_baterie', 'Najoblubenejsie Kategorie/PANTY.jpg': 'k_panty',
+    'Najoblubenejsie Kategorie/Vysuvy.jpg': 'k_vysuvy', 'Najoblubenejsie Kategorie/Priechodky.jpg': 'k_priechodky',
+    'Najoblubenejsie Kategorie/Elektricke Zasuvky.jpg': 'k_elektricke_zasuvky', 'Najoblubenejsie Kategorie/Stolarske pomocky.jpg': 'k_stolarske_pomocky',
+    'Nase sluzby Banner/Spax.png': 's_spax', 'Nase sluzby Banner/LED TEST.png': 's_led_test', 'Nase sluzby Banner/Kineticke.png': 's_kineticke',
+    'Overene realnou vyrobou.png': 'overene_realnou_vyrobou',
+    'Online Platby Loga/visa-logo-png-extra-large-size.png': 'pay_visa-logo-png-extra-large-size',
+    'Online Platby Loga/new-Mastercard-logo-png-medium-size.png': 'pay_new-mastercard-logo-png-medium-size',
+    'Online Platby Loga/Google_Pay_Logo.svg.png': 'pay_google_pay_logo', 'Online Platby Loga/Apple_Pay-Logo.wine_1.png': 'pay_apple_pay-logo'
+  };
+  var webp = function (im) {
+    var s = im.getAttribute('src') || '', i = s.indexOf('/documents/upload/'), k;
+    if (i < 0) return;
+    try { k = decodeURIComponent(s.slice(i + 18).split('?')[0]); } catch (e) { return; }
+    if (WEBP[k]) im.setAttribute('src', ROOT + '/a/w/' + WEBP[k] + '.webp');
+  };
+  $$('img').forEach(webp);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      for (var j = 0; j < m.addedNodes.length; j++) {
+        var n = m.addedNodes[j];
+        if (n.nodeType !== 1) continue;
+        if (n.tagName === 'IMG') webp(n); else $$('img', n).forEach(webp);
+      }
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
   /* ---------- FILTRE v kategórii ----------
      Dáta aj logika ostávajú Shoptetu: každá voľba je jeho vlastná adresa (data-url), počty sú jeho.

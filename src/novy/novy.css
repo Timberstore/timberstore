@@ -809,3 +809,7 @@ html.novy .nv-panel .timber-real-button { background: var(--ink) !important; bac
   html.novy .nv-panel .nv-tiles .nv-tile__img { aspect-ratio: 16 / 9; }
   html.novy .nv-panel .timber-real-text, html.novy .nv-panel .timber-real-text * { text-align: left !important; }
 }
+
+/* homepage H1 (the page had none): one quiet line above the hero */
+html.novy .nv-uvod h1 { font: 700 30px/1.1 Archivo, sans-serif; letter-spacing: -.02em; color: var(--ink); margin: 26px 0 18px; }
+@media (max-width: 991px) { html.novy .nv-uvod h1 { font-size: 22px; margin: 16px 0 12px; } }
