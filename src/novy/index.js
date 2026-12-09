@@ -518,31 +518,33 @@ function spusti() {
       // rows only say how fast each part ships, no warning colours.
       // The own-warehouse count is the hidden parameter "#sklad-hricov" (to be sent by Mergado);
       // ?hricov=N fakes it on any product for a demo.
-      var skSpolu = 0;
-      try { skSpolu = parseInt(window.dataLayer[0].shoptet.product.codes[0].quantity, 10) || 0; } catch (e) {}
+      // Shoptet gives an exact total up to 100 pieces, above that only "> 100".
+      var skRaw = '';
+      try { skRaw = String(window.dataLayer[0].shoptet.product.codes[0].quantity || ''); } catch (e) {}
+      var skViac = /^\s*>/.test(skRaw), skSpolu = parseInt(skRaw.replace(/[^\d]/g, ''), 10) || 0;
       var skMnoz = $('#product-detail-form input[name="amount"]') || $('.p-info-wrapper input[name="amount"]');
       var skDost = $('.p-info-wrapper .availability-value');
       if (skSpolu > 0 && skMnoz && skDost && !$('.nv-sklady')) {
         var skDemo = (location.search.match(/[?&]hricov=(\d+)/) || [])[1];
         var skTu = parseInt(skDemo != null ? skDemo : param('#sklad-hricov'), 10);
-        var skLab = skDost.querySelector('.availability-label'), skPoc = skDost.querySelector('.availability-amount');
-        var skDelene = skTu > 0 && skTu < skSpolu && !!skLab && /skladom/i.test(skLab.textContent);
-        var LEHOTA = 'spravidla do 5 pracovných dní'; // the shop's own wording for the central warehouse
+        var skLab = skDost.querySelector('.availability-label');
+        var skDelene = skTu > 0 && (skViac || skTu < skSpolu) && !!skLab && /skladom/i.test(skLab.textContent);
+        // Owner (9. 12.): the central warehouse is next door, so the split must not sound like a delay.
+        // No lead time in the rows; the shop's own notice is behind the (i) next to the second row.
         var skBlok = el('<div class="nv-sklady">' + (skDelene ?
-          '<div class="nv-sklady__r is-tu"><span>Odosielame hneď</span><b>' + skTu + ' ks</b></div>' +
-          '<div class="nv-sklady__r"><span>Odosielame ' + LEHOTA + '</span><b>' + (skSpolu - skTu) + ' ks</b></div>' : '') +
+          '<div class="nv-sklady__r is-tu"><span>Skladom u nás</span><b>' + skTu + ' ks</b></div>' +
+          '<div class="nv-sklady__r"><span class="nv-centralny">Ďalšie kusy z centrálneho skladu</span><b>' + (skViac ? 'k dispozícii' : (skSpolu - skTu) + ' ks') + '</b></div>' : '') +
           '<p class="nv-sklady__msg" hidden></p></div>');
         var skKam = skMnoz.closest('.add-to-cart');
         if (skKam) skKam.insertAdjacentElement('beforebegin', skBlok); else skDost.insertAdjacentElement('afterend', skBlok);
         var skMsg = skBlok.querySelector('.nv-sklady__msg');
         var skPrepocet = function () {
-          var n = parseInt(skMnoz.value, 10) || 1, viac = n > skSpolu, neskor = skDelene && n > skTu && !viac;
+          var n = parseInt(skMnoz.value, 10) || 1, viac = !skViac && n > skSpolu, cast = skDelene && n > skTu && !viac;
           var t = viac ? 'Teraz vieme dodať ' + skSpolu + ' ks. Ak potrebujete viac, napíšte nám.'
-            : neskor ? n + ' ks pošleme v jednom balíku, ' + LEHOTA + '.' : '';
+            : cast ? 'Časť kusov pripravíme z centrálneho skladu a celú objednávku pošleme spolu.' : '';
           skMsg.textContent = t;
           skMsg.hidden = !t;
           skMsg.classList.toggle('is-err', viac);
-          body.classList.toggle('nv-neskor', neskor);
         };
         ['input', 'change', 'keyup'].forEach(function (ev) { skMnoz.addEventListener(ev, skPrepocet); });
         // Shoptet's + / − set the field from script, without a native event
@@ -591,6 +593,27 @@ function spusti() {
       sessionStorage.setItem('nv_bar', skry ? '0' : '1');
     }
   }, true);
+
+  // The shop's info bar about the central warehouse ("Produkty z centrálneho skladu expedujeme…",
+  // Shoptet admin › informačná správa) is shown only where it applies: behind an (i) next to
+  // "Centrálny sklad" and the central row of the stock split. Its text is read from the page,
+  // so an edit in the admin shows up here too.
+  var infoBar = $('.site-msg.information'), infoText = infoBar && (infoBar.querySelector('.text') || infoBar).textContent.replace(/\s+/g, ' ').trim();
+  var oznacCentralny = function () {
+    if (!infoText || !/centr/i.test(infoText)) return;
+    $$('.availability-label, .nv-centralny').forEach(function (n) {
+      if (n.hasAttribute('data-nv-info') || !(n.classList.contains('nv-centralny') || /centráln/i.test(n.textContent))) return;
+      n.setAttribute('data-nv-info', infoText);
+      n.setAttribute('tabindex', '0');
+      n.classList.add('nv-info');
+    });
+  };
+  if (infoText && /centr/i.test(infoText)) {
+    html.classList.add('nv-bez-info-listy');
+    oznacCentralny();
+    new MutationObserver(function () { clearTimeout(oznacCentralny.t); oznacCentralny.t = setTimeout(oznacCentralny, 150); })
+      .observe(body, { childList: true, subtree: true });
+  }
 
   // Shoptet swaps the listing via AJAX (pagination, sorting): rebuild our parts on the new DOM.
   ['ShoptetDOMPageContentLoaded', 'ShoptetDOMPageMoreProductsLoaded'].forEach(function (ev) {
