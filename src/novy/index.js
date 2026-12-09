@@ -614,7 +614,8 @@ function spusti() {
       var meno = h ? h.textContent.trim() : '';
       var m = roztec && meno.match(new RegExp('^(\\S+)\\s+(?:Úchytka|Knopka|Úchytkový profil)\\s+(.+?)\\s+' + roztec + '\\b'));
       if (h && !$('.nv-series')) {
-        var nad = m ? m[1] + ' · séria ' + m[2] : (znacka ? znacka.textContent.trim() : '');
+        // only the series; the brand alone would repeat Shoptet's own "Značka" row under the title
+        var nad = m ? m[1] + ' · séria ' + m[2] : '';
         if (nad) h.insertAdjacentElement('beforebegin', el('<div class="nv-series">' + esc(nad) + '</div>'));
       }
       var panel = $('.ts-product-detail-panel');
@@ -766,6 +767,7 @@ function spusti() {
             im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); if (d.f && d.f !== src) fotka(d, d.f); };
             im.src = src;
             box.appendChild(im);
+            fotky();
           };
           var cenaSady = 0;
           try { cenaSady = parseFloat(window.dataLayer[0].shoptet.product.priceWithVat) || 0; } catch (e) {}
@@ -859,6 +861,86 @@ function spusti() {
         }
       }
     }
+    fotky();
+  }
+
+  /* ---------- product photos: the product the same size in every frame ----------
+     Supplier photos leave very different margins around the product, so cards look uneven.
+     Each photo is measured once in the browser (the box of everything that is not background) and
+     enlarged so that the product fills the same share of its frame. Photos without a plain light
+     background (scenes) are left as they are. Nothing changes in the data; the files stay the same. */
+  // FOTO_CIEL: the longer side of the product may take this share of the frame; FOTO_PLOCHA: and the
+  // product's box this share of the frame by area (side length), so a knob does not end up far bigger
+  // than a long handle
+  var FOTO_CIEL = 0.84, FOTO_PLOCHA = 0.6, FOTO_MAX = 2.2, fotoPamat = {};
+  try { fotoPamat = JSON.parse(sessionStorage.getItem('nv_foto') || '{}'); } catch (e) {}
+  function fotoMeraj(src, hotovo) {
+    var k = (String(src).match(/\/shop\/[a-z]+\/([^?]+)/) || [])[1];
+    if (!k) return;
+    if (fotoPamat[k]) { hotovo(fotoPamat[k]); return; }
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      try {
+        var N = 64, c = document.createElement('canvas');
+        c.width = c.height = N;
+        var g = c.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+        g.drawImage(im, 0, 0, N, N); // stretched to a square, so the box comes out as fractions of the photo
+        var d = g.getImageData(0, 0, N, N).data;
+        var roh = function (x, y) { var i = (y * N + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+        var rohy = [roh(1, 1), roh(N - 2, 1), roh(1, N - 2), roh(N - 2, N - 2)];
+        var bg = [0, 1, 2].map(function (j) { return (rohy[0][j] + rohy[1][j] + rohy[2][j] + rohy[3][j]) / 4; });
+        var jednotne = rohy.every(function (r) { return Math.abs(r[0] - bg[0]) + Math.abs(r[1] - bg[1]) + Math.abs(r[2] - bg[2]) < 24; });
+        var b = [0, 0, 1, 1];
+        if (jednotne && bg[0] + bg[1] + bg[2] > 630) {
+          var x0 = N, y0 = N, x1 = -1, y1 = -1;
+          for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+            var i = (y * N + x) * 4;
+            if (Math.abs(d[i] - bg[0]) > 16 || Math.abs(d[i + 1] - bg[1]) > 16 || Math.abs(d[i + 2] - bg[2]) > 16) {
+              if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+          }
+          if (x1 >= x0) b = [x0 / N, y0 / N, (x1 + 1) / N, (y1 + 1) / N];
+        }
+        fotoPamat[k] = b;
+        try { sessionStorage.setItem('nv_foto', JSON.stringify(fotoPamat)); } catch (e) {}
+        hotovo(b);
+      } catch (e) {}
+    };
+    im.src = src;
+  }
+  function fotoPouzi(img, b) {
+    var ew = img.clientWidth, eh = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!ew || !eh || !nw || !nh) return;
+    var cover = getComputedStyle(img).objectFit === 'cover';
+    var k = cover ? Math.max(ew / nw, eh / nh) : Math.min(ew / nw, eh / nh), iw = nw * k, ih = nh * k;
+    var bw = (b[2] - b[0]) * iw, bh = (b[3] - b[1]) * ih;
+    // nothing found, or the photo has no margin to speak of (a scene): leave it
+    if (bw < 4 || bh < 4 || (b[2] - b[0] > 0.94 && b[3] - b[1] > 0.94)) { img.style.transform = ''; return; }
+    var s = Math.max(0.8, Math.min(FOTO_CIEL * ew / bw, FOTO_CIEL * eh / bh, FOTO_PLOCHA * Math.sqrt(ew * eh) / Math.sqrt(bw * bh), FOTO_MAX));
+    var cx = (ew - iw) / 2 + (b[0] + b[2]) / 2 * iw, cy = (eh - ih) / 2 + (b[1] + b[3]) / 2 * ih;
+    img.style.transformOrigin = '50% 50%';
+    img.style.transform = 'scale(' + s.toFixed(3) + ') translate(' + ((ew / 2 - cx) / ew * 100).toFixed(2) + '%,' + ((eh / 2 - cy) / eh * 100).toFixed(2) + '%)';
+    // a strongly enlarged small file would look soft: take the larger file the card already knows about
+    var velky = img.getAttribute('data-micro-image');
+    if (velky && ew * s > nw * 1.15 && !img._nvVelky) { img._nvVelky = 1; img.src = velky; }
+  }
+  function fotky() {
+    $$('.products .product a.image img, .nv-kp__f img').forEach(function (img) {
+      if (img.getAttribute('data-nv-foto')) return;
+      img.setAttribute('data-nv-foto', '1');
+      var go = function () {
+        var src = img.currentSrc || img.src;
+        if (!src || /^data:/.test(src) || !img.naturalWidth) return;
+        var kluc = (String(src).match(/\/shop\/[a-z]+\/([^?]+)/) || [])[1];
+        if (img._nvKluc === kluc) { if (fotoPamat[kluc]) fotoPouzi(img, fotoPamat[kluc]); return; }
+        img._nvKluc = kluc;
+        fotoMeraj(src, function (b) { fotoPouzi(img, b); });
+      };
+      img.addEventListener('load', go);
+      if (img.complete) go();
+    });
   }
   cakaj(vylepsi);
 

@@ -993,3 +993,16 @@ html.novy.nv-dielna.nv-tepla #footer { background: #2b2018 !important; }
 html.novy.nv-dielna.nv-tepla #footer, html.novy.nv-dielna.nv-tepla #footer a, html.novy.nv-dielna.nv-tepla #footer h3, html.novy.nv-dielna.nv-tepla #footer h4, html.novy.nv-dielna.nv-tepla #footer p,
 html.novy.nv-dielna.nv-tepla #footer span, html.novy.nv-dielna.nv-tepla #footer strong, html.novy.nv-dielna.nv-tepla #footer li { color: #e9dccb !important; }
 html.novy.nv-dielna.nv-tepla #footer a:hover { color: #f0a36b !important; }
+
+/* ---------- product page, top: one frame around the purchase box, no stray scrollbar ---------- */
+/* the live look frames the purchase body with a pseudo-element; the layer has its own card */
+html.novy .ts-product-detail-panel::before { display: none !important; }
+html.novy .p-info-wrapper .p-info-grid { margin-left: 0 !important; margin-right: 0 !important; }
+/* the title inherited overflow:auto (for long words) and showed a scrollbar */
+html.novy .p-info-headline h1 { overflow: visible !important; overflow-wrap: anywhere !important; line-height: 1.06 !important; }
+/* thumbnails were 2px taller than their strip, which cut their bottom edge */
+html.novy .p-thumbnails a, html.novy .p-thumbnail { box-sizing: border-box !important; max-height: 100%; }
+
+/* ---------- product photos enlarged to a common size (fotky() in index.js) ---------- */
+html.novy .products .product a.image { overflow: hidden; }
+html.novy .products .product a.image img[data-nv-foto], .nv-kp__f img[data-nv-foto] { transition: transform .25s ease; }

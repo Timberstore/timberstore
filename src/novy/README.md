@@ -78,6 +78,18 @@ Demo of the same layer on a read-only copy of the shop: https://timberstore-novy
   as "137.0" are shown as "137" (display only).
 - Checked on the live shop with the local build by `novy/tools/komplet.cjs` (outside this repo).
 
+## Product photos at a common size
+
+- Supplier photos leave very different margins around the product, so cards looked uneven.
+- Each card photo is measured once in the browser (a 64 px canvas: the box of everything that
+  differs from the plain light background in the corners) and enlarged or reduced with a CSS
+  transform so the product takes a similar share of its frame: the longer side at most 84 %, the
+  box at most 60 % of the frame by side length, never more than 2.2×.
+- Photos without a plain light background (scenes) are left alone. The files and the feed are not
+  touched; results are remembered for the tab in `sessionStorage`.
+- Works because the Shoptet CDN sends `Access-Control-Allow-Origin: *`. Applies to product cards
+  in listings and to the part cards of a set, not to the main gallery (zoom).
+
 ## Not done yet (before this could go to `main`)
 
 - Does not follow the module contract (`export default { name, pages, init }`), selectors and Slovak
