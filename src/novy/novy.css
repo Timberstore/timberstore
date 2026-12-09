@@ -902,3 +902,48 @@ html.novy.nv-dielna .nv-info::before { background: var(--ink); }
 html.novy.nv-dielna .timber-categories-banner__item { background: #fff !important; border: 1px solid transparent !important; transition: border-color .2s, box-shadow .2s; }
 html.novy.nv-dielna .timber-categories-banner__item:hover { border-color: var(--line) !important; box-shadow: 0 12px 26px -18px rgba(15, 17, 19, .35); }
 html.novy.nv-dielna #footer .btn, html.novy.nv-dielna #footer a.btn { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+
+/* ======================================================================
+   Product page: set composition as photo cards + parameters as tiles (sketch 3, 9. 12. 2026).
+   Built on the page from the supplier's list; colours come from the theme variables.
+   ====================================================================== */
+html.novy .nv-kp-src { display: none !important; }
+.nv-kp { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 26px 26px 24px; margin: 0 0 22px; }
+html.novy .nv-kp__h { font: 800 24px/1.15 Archivo, sans-serif !important; margin: 0 0 4px !important; padding: 0 !important; }
+.nv-kp__sub { margin: 0 0 18px; font-size: 13.5px; color: var(--ink2); }
+/* as many cards per row as fit (min 158px); a short set does not stretch its cards beyond 240px */
+.nv-kp__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 16px 14px; max-width: calc(var(--n, 5) * 254px - 14px); }
+html.novy .nv-kp__d { position: relative; display: flex; flex-direction: column; min-width: 0; color: var(--ink) !important; text-decoration: none !important; }
+.nv-kp__f { display: block; aspect-ratio: 1 / 1; margin-bottom: 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; transition: border-color .2s, transform .2s; }
+.nv-kp__f img { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.nv-kp__d[href]:hover .nv-kp__f { border-color: var(--ink); transform: translateY(-2px); }
+.nv-kp__d[href]:hover .nv-kp__n { text-decoration: underline; }
+.nv-kp__q { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: #fff; font: 700 12px/1.3 Archivo, sans-serif; }
+.nv-kp__kod { font-size: 11.5px; line-height: 1.3; color: var(--ink2); }
+.nv-kp__n { margin: 2px 0 4px; font: 700 13.5px/1.3 Archivo, sans-serif; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.nv-kp__c { min-height: 18px; font: 700 14px/1.3 Archivo, sans-serif; }
+.nv-kp__spolu { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 20px; margin-top: 22px; padding: 16px 20px; border-radius: var(--r); background: var(--paper); }
+.nv-kp__spolu[hidden] { display: none; }
+.nv-kp__zvl { display: block; margin-bottom: 2px; font-size: 12.5px; color: var(--ink2); }
+.nv-kp__cena { margin-right: 10px; font: 800 30px/1.1 Archivo, sans-serif; color: var(--ink); white-space: nowrap; }
+.nv-kp__usp { font: 600 13px/1.3 Inter, sans-serif; color: #2e7d32; white-space: nowrap; }
+html.novy .nv-kp__btn { border: 0; cursor: pointer; }
+
+.nv-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.nv-par__t { padding: 12px 14px; border-radius: 14px; background: var(--paper); }
+.nv-par__t b { display: block; font: 800 20px/1.2 Archivo, sans-serif; color: var(--ink); white-space: nowrap; }
+.nv-par__t b small { font-size: 13px; font-weight: 700; }
+.nv-par__t span { font-size: 12.5px; color: var(--ink2); }
+html.novy .nv-par__viac { padding: 9px 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 700 13.5px Archivo, sans-serif; cursor: pointer; }
+html.novy .nv-par__viac:hover { background: var(--ink); color: #fff; }
+html.novy .extended-description.nv-par-zbalene table.detail-parameters { display: none; }
+html.novy .extended-description:not(.nv-par-zbalene) .nv-par__viac { margin-bottom: 14px; }
+
+@media (max-width: 767px) {
+  .nv-kp { padding: 18px 16px; border-radius: 18px; }
+  html.novy .nv-kp__h { font-size: 20px !important; }
+  .nv-kp__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; max-width: none; }
+  .nv-kp__spolu { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+  .nv-kp__cena { font-size: 26px; }
+  html.novy .nv-kp__btn { justify-content: center; }
+}

@@ -48,6 +48,27 @@ Demo of the same layer on a read-only copy of the shop: https://timberstore-novy
 - Demo without touching Mergado: add `?hricov=N` to a product URL inside the preview.
 - Not covered yet: product cards in listings (still the total) and the cart.
 
+## Set composition and parameters on the product page
+
+- A set ("komplet") lists its parts in the description: a heading "Zloženie kompletu" followed by
+  the supplier's list (`Name (code) - N ks`). The layer reads that list on the page and draws the
+  parts as photo cards above the tabs. Nothing is changed in the feed, so the page always shows the
+  composition the supplier sends. The three pilot products that already carry a table
+  (`table.ts-zlozenie`) are read the same way.
+- If a single line of the list cannot be read (name, code in brackets, count), nothing is drawn and
+  the supplier's list stays as it is.
+- Link and photo of a part come from the "kamaráti" API the shop already uses
+  (friends.shopcode.cz, one request for all codes). A part that has no visible page stays a card
+  without a link.
+- Prices are read live from each part's own page when the visitor gets near the section; only the
+  head of the page is downloaded (price from Shoptet's `dataLayer`, current photo from `og:image`).
+- "Diely kúpené zvlášť … v komplete ušetríte …" appears only when every part has a live price and
+  the set really is cheaper (by at least 0,10 €). Otherwise there is no bar and no claim.
+- Parameters: those whose name ends with a unit and whose value is a number ("Dĺžka mm: 500")
+  become up to four tiles; the full table opens with "Zobraziť všetky parametre". Whole numbers sent
+  as "137.0" are shown as "137" (display only).
+- Checked on the live shop with the local build by `novy/tools/komplet.cjs` (outside this repo).
+
 ## Not done yet (before this could go to `main`)
 
 - Does not follow the module contract (`export default { name, pages, init }`), selectors and Slovak

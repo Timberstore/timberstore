@@ -697,6 +697,153 @@ function spusti() {
           '<div><b>Od 200 €</b>doprava zadarmo</div></div>'));
         if (roztec) panel.appendChild(el('<div class="nv-meter"><img src="' + ROOT + '/a/s_meter.webp" alt=""><div><b>Ako zmerať rozteč</b><p>Rozteč je vzdialenosť medzi stredmi dvoch skrutiek. Táto úchytka má ' + esc(roztec) + ' mm. Pri výmene zmerajte starú úchytku a vyberte rovnakú rozteč.</p></div></div>'));
       }
+
+      // Set composition as photo cards (sketch 3, picked 9. 12.). Nothing here comes from Mergado:
+      // the parts are read from the supplier's own list in the description ("Zloženie kompletu" +
+      // <ul>, or the pilot table .ts-zlozenie), so the page always shows what the supplier sends.
+      // Photo and link of a part come from the "kamaráti" API the shop already uses, prices are read
+      // live from each part's own page. If a single line cannot be read, the supplier's list stays.
+      var opis = $('#description .basic-description'), zalozky = $('.shp-tabs-wrapper');
+      if (opis && zalozky && !$('.nv-kp')) {
+        var kpN = $$('h3, strong, b', opis).filter(function (n) { return /^\s*Zloženie kompletu:?\s*$/.test(n.textContent); })[0];
+        // <strong> wrapped in its own paragraph: the list follows the paragraph
+        while (kpN && kpN.parentNode !== opis && kpN.parentNode.textContent.trim() === kpN.textContent.trim()) kpN = kpN.parentNode;
+        var kpZ = kpN && kpN.nextElementSibling;
+        while (kpZ && kpZ.tagName === 'BR') kpZ = kpZ.nextElementSibling;
+        var diely = [];
+        if (kpZ && kpZ.tagName === 'UL') {
+          diely = [].slice.call(kpZ.children).map(function (li) {
+            var m = li.tagName === 'LI' && li.textContent.replace(/\s+/g, ' ').trim().match(/^(.*)\(\s*([A-Za-z0-9][A-Za-z0-9._\/-]{1,19})\s*\)\s*[-–]\s*(\d+)\s*ks\.?$/);
+            return m && m[1].trim() ? { n: m[1].trim(), k: m[2], q: parseInt(m[3], 10) } : null;
+          });
+        } else if (kpZ && kpZ.tagName === 'TABLE' && kpZ.classList.contains('ts-zlozenie')) {
+          diely = $$('tbody tr', kpZ).map(function (tr) {
+            var td = tr.children, q = td.length === 4 ? parseInt(td[3].textContent, 10) : 0;
+            return q > 0 && td[1].textContent.trim() && td[2].textContent.trim() ? { n: td[1].textContent.replace(/\s+/g, ' ').trim(), k: td[2].textContent.trim(), q: q } : null;
+          });
+        }
+        if (diely.length && diely.every(Boolean)) {
+          var kp = el('<section class="nv-kp"><h2 class="nv-kp__h">Z čoho sa komplet skladá</h2><p class="nv-kp__sub">Kliknutím na diel otvoríte jeho stránku.</p><div class="nv-kp__grid" style="--n:' + diely.length + '">' +
+            diely.map(function (d) {
+              return '<a class="nv-kp__d" title="' + esc(d.n) + '"><span class="nv-kp__q">' + d.q + '×</span><span class="nv-kp__f"></span><span class="nv-kp__kod">Kód ' + esc(d.k) + '</span><b class="nv-kp__n">' + esc(d.n) + '</b><span class="nv-kp__c"></span></a>';
+            }).join('') + '</div><div class="nv-kp__spolu" hidden></div></section>');
+          zalozky.insertAdjacentElement('beforebegin', kp);
+          kpN.classList.add('nv-kp-src'); kpZ.classList.add('nv-kp-src');
+          var karty = $$('.nv-kp__d', kp);
+          diely.forEach(function (d, i) { d.el = karty[i]; });
+
+          // live data of a part: only the head of its own page is read – the price ("priceWithVat" in the
+          // dataLayer) and the current photo (og:image; the API's photo address can be out of date)
+          var zHlavy = function (t) {
+            var c = t.match(/"priceWithVat":\s*([\d.]+)[\s,}]/), f = t.match(/property="og:image"\s+content="([^"]+)"/);
+            return { c: c ? parseFloat(c[1]) : 0, f: f ? f[1].replace('/shop/big/', '/shop/detail/').replace(/\?.*$/, '') : '' };
+          };
+          var hlavaDielu = function (url) {
+            return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+              if (!r.ok) return null;
+              if (!r.body || !r.body.getReader || !window.TextDecoder) return r.text().then(zHlavy);
+              var rd = r.body.getReader(), dec = new TextDecoder(), buf = '';
+              return (function dalej() {
+                return rd.read().then(function (x) {
+                  if (x.value) buf += dec.decode(x.value, { stream: true });
+                  var h = zHlavy(buf);
+                  if ((h.c && h.f) || x.done || buf.indexOf('</head>') > -1 || buf.length > 80000) { try { rd.cancel(); } catch (e) {} return h; }
+                  return dalej();
+                });
+              })();
+            }).catch(function () { return null; });
+          };
+          var fotka = function (d, src) {
+            var box = $('.nv-kp__f', d.el);
+            if (!src || $('img', box)) return;
+            var im = document.createElement('img');
+            im.alt = ''; im.loading = 'lazy';
+            im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); if (d.f && d.f !== src) fotka(d, d.f); };
+            im.src = src;
+            box.appendChild(im);
+          };
+          var cenaSady = 0;
+          try { cenaSady = parseFloat(window.dataLayer[0].shoptet.product.priceWithVat) || 0; } catch (e) {}
+          var spocitaj = function () {
+            // the saving is shown only when every part has a live price and the set really is cheaper
+            if (!cenaSady || !diely.every(function (d) { return d.c > 0; })) return;
+            var zvlast = diely.reduce(function (s, d) { return s + d.c * d.q; }, 0), usp = Math.round((zvlast - cenaSady) * 100) / 100;
+            if (usp < 0.1) return;
+            var kupit = $('#product-detail-form .add-to-cart-button');
+            var pruh = $('.nv-kp__spolu', kp);
+            pruh.innerHTML = '<div><span class="nv-kp__zvl">Diely kúpené zvlášť <s>' + eur(zvlast) + '</s></span><b class="nv-kp__cena">' + eur(cenaSady) + '</b><span class="nv-kp__usp">v komplete ušetríte ' + eur(usp) + '</span></div>' +
+              (kupit ? '<button type="button" class="nv-btn nv-kp__btn">Vložiť komplet do košíka</button>' : '');
+            pruh.hidden = false;
+            var b = $('.nv-kp__btn', pruh);
+            if (b) b.addEventListener('click', function () { kupit.click(); });
+          };
+          var nacitajCeny = function () {
+            var rad = diely.filter(function (d) { return d.u; }), bezi = 0;
+            var dalsi = function () {
+              if (!rad.length) { if (!bezi) spocitaj(); return; }
+              var d = rad.shift(); bezi++;
+              hlavaDielu(d.u).then(function (h) {
+                if (h && h.c > 0) { d.c = h.c; $('.nv-kp__c', d.el).textContent = (d.q > 1 ? d.q + ' × ' : '') + eur(h.c); }
+                if (h && h.f) { d.f = h.f; fotka(d, h.f); }
+                bezi--; dalsi();
+              });
+            };
+            for (var n = 0; n < 4; n++) dalsi();
+          };
+          var kody = diely.map(function (d) { return encodeURIComponent(d.k); }).filter(function (k, i, a) { return a.indexOf(k) === i; });
+          fetch('https://friends.shopcode.cz/new/api-products.php?section=timberstore&codes=' + kody.join(','))
+            .then(function (r) { return r.json(); })
+            .then(function (x) {
+              (x.result || []).forEach(function (r) {
+                var p = (r.alternatives || []).filter(function (a) { return String(a.CODE) === String(r.code); })[0];
+                if (!p || !p.URL || p.VISIBILITY === 'hidden') return;
+                diely.forEach(function (d) {
+                  if (d.k !== String(r.code)) return;
+                  d.u = cesta(p.URL);
+                  d.el.setAttribute('href', d.u);
+                  if (p.IMAGE) fotka(d, String(p.IMAGE).replace('/shop/orig/', '/shop/detail/').replace(/\?.*$/, ''));
+                });
+              });
+              // prices only when the visitor gets near the section
+              if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); nacitajCeny(); } }, { rootMargin: '500px' });
+                io.observe(kp);
+              } else nacitajCeny();
+            }).catch(function () {});
+        }
+      }
+
+      // Parameters: the measurable ones as tiles, the full table behind one button.
+      // A parameter counts as measurable when its name ends with a unit ("Dĺžka mm") and the value is a number.
+      var ext = $('#description .extended-description'), ptab = ext && $('table.detail-parameters', ext);
+      if (ptab && !$('.nv-par')) {
+        var dl = [];
+        // display only: whole numbers the supplier sends as "137.0" are shown as "137"
+        $$('td', ptab).forEach(function (td) {
+          var n = td.querySelector('a') || td;
+          if (n.children.length === 0 && /^\s*\d+\.0+\s*$/.test(n.textContent)) n.textContent = n.textContent.trim().replace(/\.0+$/, '');
+        });
+        $$('tr', ptab).forEach(function (tr) {
+          var th = tr.querySelector('th'), td = tr.querySelector('td');
+          if (!th || !td || tr.style.display === 'none') return;
+          var pm = th.textContent.replace(/\s+/g, ' ').replace(/\s*:\s*$/, '').trim(), ph = td.textContent.replace(/\s+/g, ' ').trim();
+          var u = pm.match(/\s(mm|cm|m|kg|g|l|ml|W|V|A|°|%)$/);
+          if (u && /^\d+([.,]\d+)?$/.test(ph)) dl.push({ l: pm.slice(0, u.index), u: u[1], v: ph.replace(/[.,]0+$/, '').replace('.', ',') });
+        });
+        if (dl.length >= 2) {
+          ptab.insertAdjacentElement('beforebegin', el('<div class="nv-par">' + dl.slice(0, 4).map(function (d) {
+            return '<div class="nv-par__t"><b>' + esc(d.v) + ' <small>' + esc(d.u) + '</small></b><span>' + esc(d.l) + '</span></div>';
+          }).join('') + '</div>'));
+          var viac = el('<button type="button" class="nv-par__viac" aria-expanded="false">Zobraziť všetky parametre</button>');
+          ptab.insertAdjacentElement('beforebegin', viac);
+          ext.classList.add('nv-par-zbalene');
+          viac.addEventListener('click', function () {
+            var zb = ext.classList.toggle('nv-par-zbalene');
+            viac.setAttribute('aria-expanded', !zb);
+            viac.textContent = zb ? 'Zobraziť všetky parametre' : 'Skryť parametre';
+          });
+        }
+      }
     }
   }
   cakaj(vylepsi);
