@@ -699,3 +699,12 @@ html.novy .nv-sklady .nv-sklady__r ~ .nv-pozn { border-top: 1px solid var(--line
 html.novy .p-info-wrapper > .nv-pozn, html.novy .nv-pozn:not(.nv-sklady .nv-pozn) { grid-column: 1 / -1; padding: 0 2px; margin: 2px 0 12px; }
 html.novy .nv-pozn__i { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 10px/1 Inter, sans-serif; opacity: .75; }
 html.novy .nv-pozn a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Benefit strip: a fixed grid so the four items never wrap 3 + 1, icons on one line, no pale icon squares */
+@media (max-width: 991px) {
+  html.novy .benefitBanner { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start !important; gap: 22px 14px; }
+  html.novy .benefitBanner__item { flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; text-align: center; gap: 10px; }
+  html.novy .benefitBanner__picture { width: 52px !important; height: 52px !important; margin: 0 !important; flex: none; }
+  html.novy .benefitBanner__picture img { width: 100% !important; height: 100% !important; object-fit: contain; mix-blend-mode: multiply; }
+}
+@media (max-width: 700px) { html.novy .benefitBanner { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

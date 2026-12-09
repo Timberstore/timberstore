@@ -104,7 +104,7 @@ function spusti() {
       ['s', 150, 385, 34, 'olej na drevo, vypínač bez kábla, dubové úchytky', 900],
       ['b', 150, 460, 30, 'Pozrieť tipy']] },
     { img: 'v_objednajte', href: '/nabytkove-kovania/', pos: '100% 50%', 'do': '2026-12-18', els: [
-      ['h', 150, 120, 50, 'aby to stihlo pod stromček'],
+      ['h', 150, 120, 50, 'aby sme to stihli ešte pod stromček'],
       ['t', 150, 190, 92, 'Objednajte<br><b>do 18. 12.</b>'],
       ['s', 150, 410, 34, 'a balík príde ešte pred Vianocami'],
       ['b', 150, 480, 30, 'Do obchodu']] },
