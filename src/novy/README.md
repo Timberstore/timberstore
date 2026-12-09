@@ -19,6 +19,15 @@ Demo of the same layer on a read-only copy of the shop: https://timberstore-novy
   ("Dnešný vzhľad", leaves the preview via `?ts_preview=off`) is hidden by default. Three quick taps
   on empty space show or hide the bar until the tab is closed. `?ts_preview=off` always works.
 
+## Colour themes
+
+- Default: "Dielňa" (white, graphite, signal orange), picked by the owner on 9. 12. 2026.
+- `?tema=bezova`: the first look (cream page, brown, earthy orange).
+- `?tema=tepla`: "Biela zemitá", made from the owner's notes of 9. 12. evening: the white page and
+  layout of Dielňa with the earthy colours of the first look and no black bars (warm brown instead
+  of graphite, light category menu, sand hero column, burnt-orange actions).
+- The choice lasts for the tab (`sessionStorage`); `?tema=dielna` switches back.
+
 ## Files
 
 - `index.js` — homepage banners as HTML, category hero, filter UI (`filtreUX`), product detail extras.

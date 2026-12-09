@@ -953,3 +953,43 @@ html.novy .description-inner.nv-opis-kratky { display: block !important; }
 html.novy .nv-opis-kratky > .basic-description, html.novy .nv-opis-kratky > .extended-description { float: none !important; width: auto !important; max-width: none !important; flex: none !important; }
 html.novy .nv-opis-kratky > .basic-description { font-size: 15px; line-height: 1.5; }
 html.novy .nv-opis-kratky > .extended-description { border-left: 0 !important; margin-top: 22px !important; }
+
+/* ======================================================================
+   Colour theme "Biela zemitá" (?tema=tepla), from the owner's notes of 9. 12. 2026 evening:
+   the white page and the clear layout of Dielňa, the earthy colours of the first look, no black
+   bars. A modifier on top of .nv-dielna; Dielňa stays the default until the owner decides.
+   ====================================================================== */
+html.novy.nv-dielna.nv-tepla {
+  --cream: #ffffff; --paper: #f8f3ea; --ink: #33261c; --ink2: #6a5848; --line: #eadfce;
+  --accent: #c8601c; --accent-d: #a94e12; --mute: #8b7a6a;
+  --sage: #e9ecdf; --clay: #f3e3cf; --butter: #f6ead0; --sand: #f3eadc; --sage2: #eef0e4; --sand2: #f8f3ea;
+}
+/* top bar: warm brown instead of black */
+html.novy.nv-dielna.nv-tepla .top-navigation-bar { background: var(--ink) !important; }
+html.novy.nv-dielna.nv-tepla .top-navigation-bar, html.novy.nv-dielna.nv-tepla .top-navigation-bar a, html.novy.nv-dielna.nv-tepla .top-navigation-bar span { color: #efe4d3 !important; }
+/* category menu: light with brown type, no dark bar */
+html.novy.nv-dielna.nv-tepla #navigation, html.novy.nv-dielna.nv-tepla #navigation .navigation-in, html.novy.nv-dielna.nv-tepla .menu-helper { background: #fff !important; }
+html.novy.nv-dielna.nv-tepla #navigation { border: 0; }
+html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li > a, html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li > a b, html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li > a span { color: var(--ink) !important; }
+html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li > a svg, html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li > a::after { color: var(--ink2) !important; }
+html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li > a:hover, html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li:hover > a,
+html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li:hover > a b, html.novy.nv-dielna.nv-tepla #navigation .menu-level-1 > li:hover > a span { color: var(--accent) !important; }
+/* hero: text on a warm sand column */
+@media (min-width: 992px) {
+  html.novy.nv-dielna.nv-tepla body.nv-panely-ok .nv-slider { background: var(--clay); border: 0; }
+  html.novy.nv-dielna.nv-tepla body.nv-panely-ok .nv-slide { background: var(--clay); }
+  html.novy.nv-dielna.nv-tepla body.nv-panely-ok .nv-slide h2.nv-viz__t, html.novy.nv-dielna.nv-tepla body.nv-panely-ok .nv-slide h2 { color: var(--ink) !important; }
+  html.novy.nv-dielna.nv-tepla body.nv-panely-ok .nv-slide .nv-viz > p.nv-viz__s, html.novy.nv-dielna.nv-tepla body.nv-panely-ok .nv-slide p { color: var(--ink2) !important; }
+  html.novy.nv-dielna.nv-tepla .nv-dots { background: rgba(51, 38, 28, .1); }
+  html.novy.nv-dielna.nv-tepla .nv-dots button { background: rgba(51, 38, 28, .3); }
+}
+/* icons keep their colour, warm tints instead of cool grey */
+html.novy.nv-dielna.nv-tepla .benefitBanner__picture img { filter: none; }
+html.novy.nv-dielna.nv-tepla .nv-tile__img { background: #2a2420; }
+html.novy.nv-dielna.nv-tepla .nv-tgl { background: #e2d7c7; }
+html.novy.nv-dielna.nv-tepla .products .product .p:hover { border-color: #dccdb8 !important; box-shadow: 0 14px 30px -18px rgba(51, 38, 28, .35) !important; }
+/* footer: warm dark brown */
+html.novy.nv-dielna.nv-tepla #footer { background: #2b2018 !important; }
+html.novy.nv-dielna.nv-tepla #footer, html.novy.nv-dielna.nv-tepla #footer a, html.novy.nv-dielna.nv-tepla #footer h3, html.novy.nv-dielna.nv-tepla #footer h4, html.novy.nv-dielna.nv-tepla #footer p,
+html.novy.nv-dielna.nv-tepla #footer span, html.novy.nv-dielna.nv-tepla #footer strong, html.novy.nv-dielna.nv-tepla #footer li { color: #e9dccb !important; }
+html.novy.nv-dielna.nv-tepla #footer a:hover { color: #f0a36b !important; }

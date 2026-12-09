@@ -23,9 +23,12 @@ var zapnute = (function () {
 if (zapnute) html.classList.add('novy');
 // Colour theme (owner picked "Dielňa", 9. 12. 2026): white, graphite, signal orange. Default.
 // ?tema=bezova shows the earlier cream/brown look (kept for comparison); the choice lasts for the tab.
-var tema = (location.search.match(/[?&]tema=(dielna|bezova)/) || [])[1];
+// ?tema=tepla = "Biela zemitá": Dielňa's white page and layout with the earthy colours, no black bars
+// (from the owner's notes of 9. 12. evening; a modifier on top of Dielňa).
+var tema = (location.search.match(/[?&]tema=(dielna|bezova|tepla)/) || [])[1];
 try { if (tema) sessionStorage.setItem('nv_tema', tema); else tema = sessionStorage.getItem('nv_tema'); } catch (e) {}
 if (zapnute && tema !== 'bezova') html.classList.add('nv-dielna');
+if (zapnute && tema === 'tepla') html.classList.add('nv-tepla');
 
 function spusti() {
   var $ = function (s, r) { return (r || document).querySelector(s); };
