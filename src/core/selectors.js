@@ -89,6 +89,8 @@ export const SEL = {
   // #products.products-block; .products-related tells it apart from the listing.
   productList: '#products:not(.products-related)',
   productCard: '#products:not(.products-related) > .product',
+  // Photo of every product card (listing, related, popup recommendations), redrawn by product-photos.
+  listingPhotos: ':is(.products, .products-block) .product a.image img',
   // Buyable classic cards plus native related/similar/popup recommendations.
   // Exclude the main detail/cart forms; those retain native quantity handlers.
   purchaseCard: '.product',

@@ -29,6 +29,7 @@ import headerServiceBar from './modules/header-service-bar/index.js';
 import cartPresentation from './modules/cart-presentation/index.js';
 import orderDetail from './modules/order-detail/index.js';
 import productCompact from './modules/product-compact/index.js';
+import productPhotos from './modules/product-photos/index.js';
 import productDownloads from './modules/product-downloads/index.js';
 import sidebarSupport from './modules/sidebar-support/index.js';
 
@@ -47,6 +48,7 @@ start([
   cartPresentation,
   orderDetail,
   productCompact,
+  productPhotos,
   productDownloads,
   informationMessage,
   carouselSwipe,

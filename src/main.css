@@ -16,6 +16,7 @@
 @import './modules/header-service-bar/header-service-bar.css';
 
 /* Shoptet overrides (one file per component) */
+@import './styles/overrides/product-photos.css';
 @import './styles/overrides/top-bar.css';
 @import './styles/overrides/header.css';
 @import './styles/overrides/header-popups.css';

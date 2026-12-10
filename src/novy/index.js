@@ -927,7 +927,7 @@ function spusti() {
     if (velky && ew * s > nw * 1.15 && !img._nvVelky) { img._nvVelky = 1; img.src = velky; }
   }
   function fotky() {
-    $$('.products .product a.image img, .nv-kp__f img').forEach(function (img) {
+    $$('.nv-kp__f img').forEach(function (img) {
       if (img.getAttribute('data-nv-foto')) return;
       img.setAttribute('data-nv-foto', '1');
       var go = function () {

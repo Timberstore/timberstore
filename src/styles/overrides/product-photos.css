@@ -1,0 +1,10 @@
+/* Product card photos redrawn on a white 4:3 canvas by the product-photos module:
+   fill the frame's width, never stick out of it, no leftover scaling from older code. */
+:is(.products, .products-block) .product a.image img[data-ts-photo='done'] {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  transform: none !important;
+}
