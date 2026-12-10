@@ -114,7 +114,7 @@ function clean(im) {
     if (!b) break;
     const IN = 3; // the box's own edge is soft, read its colour a few pixels inside
     const [x0, y0, x1, y1] = [b[0] + IN, b[1] + IN, b[2] - IN, b[3] - IN];
-    if (x1 - x0 < w * 0.2 || y1 - y0 < h * 0.2) break;
+    if (x1 - x0 < w * 0.1 || y1 - y0 < h * 0.1) break;
     const sides = [[], [], [], []];
     for (let x = x0; x <= x1; x++) { sides[0].push(y0 * w + x); sides[1].push(y1 * w + x); }
     for (let y = y0; y <= y1; y++) { sides[2].push(y * w + x0); sides[3].push(y * w + x1); }
