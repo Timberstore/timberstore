@@ -8,3 +8,11 @@
   object-fit: contain;
   transform: none !important;
 }
+/* while a photo is being redrawn (a fraction of a second) it is hidden instead of jumping in size;
+   the module gives the original back after a few seconds if anything goes wrong */
+:is(.products, .products-block) .product a.image img[data-ts-photo='busy'] {
+  opacity: 0;
+}
+:is(.products, .products-block) .product a.image img[data-ts-photo] {
+  transition: opacity 0.2s ease;
+}

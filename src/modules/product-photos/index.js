@@ -13,10 +13,13 @@ const AREA = 0.6; // and the side of its box (by area) this share, so a knob is 
 const MAX_UP = 4; // canvas pixels per source pixel at most
 const BG_TOL = 12;
 const BOX_TOL = 9;
+const WORK = 720; // longest side the photo is worked on at
+const PARALLEL = 4; // photos downloaded and redrawn at once
+const GIVE_UP = 6000; // ms; then the original photo stays
 const STATE = 'data-ts-photo';
 
 const queue = [];
-let running = false;
+let running = 0;
 
 const lum = (c) => (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000;
 
@@ -85,7 +88,8 @@ function commonColour(d, idx, step) {
 
 // Returns the photo with its background whitened and the product's box, or null (leave the photo).
 function clean(im) {
-  const w = im.naturalWidth, h = im.naturalHeight;
+  const k = Math.min(1, WORK / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
   if (!w || !h) return null;
   const c = document.createElement('canvas');
   c.width = w;
@@ -93,7 +97,7 @@ function clean(im) {
   const g = c.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#fff';
   g.fillRect(0, 0, w, h);
-  g.drawImage(im, 0, 0);
+  g.drawImage(im, 0, 0, w, h);
   const data = g.getImageData(0, 0, w, h);
   const d = data.data;
   const border = [];
@@ -108,7 +112,8 @@ function clean(im) {
   for (let pass = 0; pass < 2; pass++) {
     const b = bbox(mask, w, h);
     if (!b) break;
-    const [x0, y0, x1, y1] = b;
+    const IN = 3; // the box's own edge is soft, read its colour a few pixels inside
+    const [x0, y0, x1, y1] = [b[0] + IN, b[1] + IN, b[2] - IN, b[3] - IN];
     if (x1 - x0 < w * 0.2 || y1 - y0 < h * 0.2) break;
     const sides = [[], [], [], []];
     for (let x = x0; x <= x1; x++) { sides[0].push(y0 * w + x); sides[1].push(y1 * w + x); }
@@ -122,6 +127,17 @@ function clean(im) {
     }).length >= s.length * 0.75);
     if (!straight) break;
     flood(d, w, h, mask, ring, ref, BOX_TOL);
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    const add = [];
+    for (let i = 0; i < mask.length; i++) {
+      if (mask[i]) continue;
+      const p = i * 4;
+      if (Math.min(d[p], d[p + 1], d[p + 2]) < 232) continue;
+      const x = i % w;
+      if ((x > 0 && mask[i - 1]) || (x < w - 1 && mask[i + 1]) || (i >= w && mask[i - w]) || (i < mask.length - w && mask[i + w])) add.push(i);
+    }
+    for (const i of add) mask[i] = 1;
   }
   const box = bbox(mask, w, h);
   if (!box) return null;
@@ -161,26 +177,32 @@ async function redraw(img) {
   g.imageSmoothingQuality = 'high';
   g.drawImage(res.canvas, x0, y0, bw, bh, (W - bw * s) / 2, (H - bh * s) / 2, bw * s, bh * s);
   const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/jpeg', 0.9));
-  if (!blob) return false;
+  if (!blob || img.getAttribute(STATE) !== 'busy') return false;
   img.removeAttribute('srcset');
   img.setAttribute(STATE, 'done');
   img.src = URL.createObjectURL(blob);
   return true;
 }
 
-async function run() {
-  if (running) return;
-  running = true;
+async function worker() {
+  running++;
   while (queue.length) {
     const img = queue.shift();
+    // whatever happens, the original photo comes back if this takes too long
+    const timer = setTimeout(() => { if (img.getAttribute(STATE) === 'busy') img.setAttribute(STATE, 'kept'); }, GIVE_UP);
     try {
-      if (!(await redraw(img))) img.setAttribute(STATE, 'kept');
+      if (!(await redraw(img)) && img.getAttribute(STATE) === 'busy') img.setAttribute(STATE, 'kept');
     } catch {
-      img.setAttribute(STATE, 'kept');
+      if (img.getAttribute(STATE) === 'busy') img.setAttribute(STATE, 'kept');
     }
+    clearTimeout(timer);
     await new Promise((r) => setTimeout(r, 0)); // let the page breathe between photos
   }
-  running = false;
+  running--;
+}
+
+function run() {
+  while (running < PARALLEL && running < queue.length) worker();
 }
 
 function ready(img) {
