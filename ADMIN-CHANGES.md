@@ -76,3 +76,15 @@ Zapísal agent v administrácii, schválil Samuel („choď ďalej na SEO“ po 
 | Marketing → Základné SEO → Presmerovanie adries (URL), 301 | `/skrutky-specialne/` → `/konfirmaty--skrutky--hmozdinky/` (nadradená kategória) | 200 (prázdna) | zmazať pravidlo |
 
 Nezmenené zámerne: nadpisy bannerov „… BLACKTEXT“ (pole „Titulek“) – slovo je značka pre štýl a skript ho zákazníkom odstráni; v HTML ostáva. A3 (testovací blog) čaká na rozhodnutie.
+
+## 2026-12-11 · SEO dávka Z – pokus na 3 značkách (Blum, Hettich, Strong)
+
+Produkty → Značky → značka → SEO: nový titulok a meta popis (názov/H1 značky bez zmeny). Rady v popisoch overené proti názvom produktov na stránkach značiek (Blum 3 261, Hettich 1 586, Strong 3 684 produktov). Zvyšných 34 značiek čaká na Danielovo preklikanie pokusu.
+
+| Značka (id) | Titulok pred → po | Meta popis pred |
+|---|---|---|
+| Blum (43) | „BLUM – pánty, výsuvy a AVENTOS \| Timber Store“ → „Blum – výsuvy, pánty a výklopy AVENTOS \| Timber Store“ | „BLUM na Timber Store: nábytkové pánty, výsuvy, zásuvky a výklopy AVENTOS. Porovnajte rozmery, varianty a technické údaje a vyberte si vhodný produkt.“ |
+| Hettich (56) | „HETTICH – pánty a zásuvkové výsuvy \| Timber Store“ → „Hettich – zásuvky, výsuvy a pánty \| Timber Store“ | „HETTICH na Timber Store: nábytkové pánty, výsuvy a zásuvky AvanTech YOU. Porovnajte rozmery, varianty a technické údaje a vyberte si vhodný produkt.“ |
+| Strong (62) | „STRONG – nábytkové kovanie a výsuvy \| Timber Store“ → „Strong – výsuvy, drezy, LED profily a nohy \| Timber Store“ | „STRONG na Timber Store: zásuvkové výsuvy, nábytkové nohy, LED profily a drezy. Porovnajte rozmery, varianty a technické údaje a vyberte si vhodný produkt.“ |
+
+Nové meta popisy: `seo/davka-Z-znacky.md` riadky 1–3 (súkromné pracovné repo). Vrátenie: vložiť pôvodné texty.
