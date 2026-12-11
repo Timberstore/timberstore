@@ -109,6 +109,6 @@ Produkty → detail produktu → Obrázky: nahraná nová hlavná fotka (malý p
 
 | Čo | Pôvodný stav | Vrátenie |
 |---|---|---|
-| 268 produktov, nová fotka na 1. mieste | pôvodná hlavná fotka ostala v galérii hneď za novou (nič nezmazané); zoznam produktov s pôvodným súborom: `novy/fotky-vymena/upload-268.json` (pole `og`, súkromné pracovné repo) | v produkte presunúť pôvodnú fotku späť na 1. miesto, novú zmazať |
+| 268 produktov, nová fotka na 1. mieste, pôvodná hlavná fotka zmazaná (ostatné fotky galérie bez zmeny) | pôvodná hlavná fotka; zoznam `novy/fotky-vymena/upload-268.json` (pole `og`), súbory v plnom rozlíšení v `novy/fotky-vymena/zaloha-povodne/` (súkromné pracovné repo) | nahrať pôvodný súbor zo zálohy a dať ho na 1. miesto, novú zmazať |
 
 Overené na živom webe obsahom: 268/268 zhoda.
