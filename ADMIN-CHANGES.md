@@ -56,3 +56,23 @@ Klient potvrdil aktiváciu buildu v0.6.12. Čistá mobilná relácia následne o
 - Po overení CDN nahradiť iba existujúci Timber loader jeho verziovaným cieľom; ostatné integrácie ponechať. Overiť čistú reláciu s `Timber.version = TimberLoader.version = v0.7.2`, `preview = false`. Rollback je uložený v0.7.1 loader.
 
 - Doplnenie po publikácii v0.7.2: PR #45 zlúčený do main, stabilný tag/release vydané, priame CDN súbory zhodné s manifestom a smoke 375/1440px prešiel až po osobné údaje bez odoslania. Čistá produkčná relácia stále v0.7.1, preview vypnuté; aktivácia sa neuskutočnila. [Dôkaz](docs/releases/v0.7.2/PUBLISHED.json).
+
+## 2026-12-11 · SEO rýchle opravy (SHOPTET-UKONY A1, A2, A4, A5, B, C, E1)
+
+Zapísal agent v administrácii, schválil Samuel („choď ďalej na SEO“ po oznámenom pláne). Každý bod overený na živom webe (`seo/tools/kontrola_web.py`, curl).
+
+| Kde (cesta v adminu) | Čo sa zmenilo | Pôvodný stav | Vrátenie |
+|---|---|---|---|
+| Vzhľad a obsah → Bannery → „Znacky“ (banner6, pätička) | Odstránená položka GTV (logo + odkaz na `/znacka/gtv/`, ktorá vracia 404). Ostatných 11 log bez zmeny. | [`shoptet/backup/2026-12-11/banner6-znacky-pred.html`](shoptet/backup/2026-12-11/banner6-znacky-pred.html) (5434 znakov, overené proti adminu) | vložiť zálohu |
+| Vzhľad a obsah → Bannery → „Paticka Banner Najvyhladávanejšie“ (banner7) | `/blum`, `/zasuvkove-vysuvy`, `/uchytky`, `/drezy` → s lomkou na konci (predtým 301 z každej stránky) | [`shoptet/backup/2026-12-11/banner7-najvyhladavanejsie-pred.html`](shoptet/backup/2026-12-11/banner7-najvyhladavanejsie-pred.html) | vložiť zálohu |
+| Produkty → Titulná strana → Pokročilé → meta description | „Nábytkové kovanie Blum, Hettich, Strong a Kesseböhmer: pánty, výsuvy, úchytky, hrany a LED osvetlenie pre výrobcov nábytku aj domácich majstrov.“ | „Nábytkové kovanie Blum, Hettich, GTV a ďalších značiek. Pánty, výsuvy, úchytky a LED osvetlenie pre výrobcov nábytku aj domácich majstrov. Odborné poradenstvo.“ | vrátiť text |
+| Produkty → Titulná strana → Uvítací text → Popis | Nadpis „Overené reálnou výrobou“ z `<h2>` na `<h1>` (úvod nemal žiadne H1). H1 má inline štýl `margin: 0.83em 0; color: #0f0f0f; font-size: 20px; line-height: 1.1`, v `<style>` pridaný selektor `.timber-real-text h1 span` k mobilnému pravidlu pre h2 – vzhľad overený rovnaký (výška 41,1 px). Nový vzhľad (`src/novy`) pridáva vlastné H1 len keď žiadne nie je, takže duplicita nevzniká. | [`shoptet/backup/2026-12-11/titulna-uvitaci-text-pred.html`](shoptet/backup/2026-12-11/titulna-uvitaci-text-pred.html) (2718 znakov, zhodné s adminom) | vložiť zálohu |
+| Vzhľad a obsah → Bannery → Carousel: bannerCarousel02, banner20 | alt „Elektrické zásuvky do stola“ | „Elektrické Zásuvky PRE PC FULL“, „Elektrické Zásuvky pre Mobil“ | vrátiť text |
+| Vzhľad a obsah → Bannery → Carousel: banner4, banner21 | alt „Zásuvkové výsuvy“ | „VYSUVY BLACKTEXT“ (oba) | vrátiť text |
+| Marketing → Základné SEO → Presmerovanie adries (URL), 301 | `/sige-373i-rohova-vysuvna-polica--reverzibilna-lava-prava--biela--2-ks/` → `/sige-373i-rohova-vysuvna-polica-reverzibilna-lava-prava-biela-2-ks/` | 404 | zmazať pravidlo |
+| to isté | `/sige-soft-close-tlmenie-pre-rohove-vysuvne-police--biela--2-ks/` → `/sige-soft-close-tlmenie-pre-rohove-vysuvne-police-2-ks/` | 404 | zmazať pravidlo |
+| to isté | `/k-hettich-architech--celny--strieborny--350-94--40kg--sisy--komplet-/318279/` → `/k-hettich-architech--celny--strieborny--350-94--40kg--sisy--komplet-/` (pokazený odkaz v popise ostáva, presmerovanie ho zachytí) | 404 | zmazať pravidlo |
+| Produkty → Kategórie → Skrutky špeciálne (id 8405) → Viditeľnosť | vypnutá (0 produktov, text „Produkty ešte len pripravujeme“) | zapnutá | zapnúť **a zmazať** presmerovanie nižšie |
+| Marketing → Základné SEO → Presmerovanie adries (URL), 301 | `/skrutky-specialne/` → `/konfirmaty--skrutky--hmozdinky/` (nadradená kategória) | 200 (prázdna) | zmazať pravidlo |
+
+Nezmenené zámerne: nadpisy bannerov „… BLACKTEXT“ (pole „Titulek“) – slovo je značka pre štýl a skript ho zákazníkom odstráni; v HTML ostáva. A3 (testovací blog) čaká na rozhodnutie.
