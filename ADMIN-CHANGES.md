@@ -88,3 +88,17 @@ Produkty → Značky → značka → SEO: nový titulok a meta popis (názov/H1 
 | Strong (62) | „STRONG – nábytkové kovanie a výsuvy \| Timber Store“ → „Strong – výsuvy, drezy, LED profily a nohy \| Timber Store“ | „STRONG na Timber Store: zásuvkové výsuvy, nábytkové nohy, LED profily a drezy. Porovnajte rozmery, varianty a technické údaje a vyberte si vhodný produkt.“ |
 
 Nové meta popisy: `seo/davka-Z-znacky.md` riadky 1–3 (súkromné pracovné repo). Vrátenie: vložiť pôvodné texty.
+
+## 2026-12-11 · SEO: testovací blog (A3) a H1 parametrických kategórií úchytiek (E2)
+
+Zapísal agent v administrácii, schválil Samuel („mozes“ na návrh A3, A6, E2, D1). Overené na živom webe (fetch, `cache: no-store`).
+
+| Kde (cesta v adminu) | Čo sa zmenilo | Pôvodný stav | Vrátenie |
+|---|---|---|---|
+| Vzhľad a obsah → Články → Rubriky → Blog (id 8982) → Viditeľnosť | vypnutá; `/blog/` teraz 404. Na `/blog/` neviedol žiadny odkaz z webu ani zo sitemapy. | zapnutá (text „Testujem blog“, `index,follow`) | zapnúť |
+| Marketing → Pokročilé SEO → Parametrické kategórie → Úchytky: Rozteč úchytiek mm (id 9) → stĺpec Názov | 64, 96, 128, 160, 192, 224, 256, 320, 448, 480 → „Nábytkové úchytky s roztečou N mm“. Mení H1 a poslednú položku omrviniek; titulok (vlastný) ostal, filter na `/uchytky/` bez zmeny. URL bez zmeny. | Názov = číslo („64“ …) | vrátiť číslo |
+| Marketing → Pokročilé SEO → Parametrické kategórie → Úchytky: Farba (id 6) → stĺpec Názov | biela-2, cierna-2, hneda, strieborny, zlata → „Biele / Čierne / Hnedé / Strieborné / Zlaté nábytkové úchytky“. H1 aj titulok („… \| Timber Store“) – titulok sa skladá z názvu. URL bez zmeny. | „Biela“, „Čierna“, „Hnedá“, „Strieborný“, „Zlatá“ | vrátiť názov |
+
+Nezmenené:
+- **A6** (meta popis `/znacka/`): v administrácii na zoznam značiek pole nie je (Základné SEO → Výrobcovia produktov je šablóna pre jednotlivé značky, Stránky ho neobsahujú). Riešenie len kódom v novom vzhľade alebo cez podporu Shoptetu.
+- **D1** (49 prázdnych značiek): Shoptet značku skryť nevie. Vypnuté „V zozname značiek“ (napr. ACRYLUX) nechá `/znacka/acrylux/` na 200 s `index,follow`. Jediná cesta je zmazanie – čaká na rozhodnutie (Daniel), PERMO pozor kvôli D2.
