@@ -1006,3 +1006,7 @@ html.novy .p-thumbnails a, html.novy .p-thumbnail { box-sizing: border-box !impo
 /* ---------- product photos enlarged to a common size (fotky() in index.js) ---------- */
 html.novy .products .product a.image { overflow: hidden; }
 html.novy .products .product a.image img[data-nv-foto], .nv-kp__f img[data-nv-foto] { transition: transform .25s ease; }
+
+/* photo stays inside its frame: the template gives the image margin-left:-30px + 60px extra width,
+   which pushed grey / full-bleed photos past the beige frame to the card edge */
+html.novy .products .product a.image img:not([data-nv-foto]) { margin: 0 !important; width: 100% !important; height: auto !important; }
