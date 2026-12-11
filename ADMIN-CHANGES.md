@@ -102,3 +102,13 @@ Zapísal agent v administrácii, schválil Samuel („mozes“ na návrh A3, A6,
 Nezmenené:
 - **A6** (meta popis `/znacka/`): v administrácii na zoznam značiek pole nie je (Základné SEO → Výrobcovia produktov je šablóna pre jednotlivé značky, Stránky ho neobsahujú). Riešenie len kódom v novom vzhľade alebo cez podporu Shoptetu.
 - **D1** (49 prázdnych značiek): Shoptet značku skryť nevie. Vypnuté „V zozname značiek“ (napr. ACRYLUX) nechá `/znacka/acrylux/` na 200 s `index,follow`. Jediná cesta je zmazanie – čaká na rozhodnutie (Daniel), PERMO pozor kvôli D2.
+
+## 2026-12-11 · Hlavné fotky produktov – kolo 3 (268 produktov)
+
+Produkty → detail produktu → Obrázky: nahraná nová hlavná fotka (malý produkt zväčšený v rámiku, resp. odstránený sivý box) a posunutá na 1. miesto. Schválil Samuel po ručnej kontrole 284 návrhov (16 vyradených).
+
+| Čo | Pôvodný stav | Vrátenie |
+|---|---|---|
+| 268 produktov, nová fotka na 1. mieste | pôvodná hlavná fotka ostala v galérii hneď za novou (nič nezmazané); zoznam produktov s pôvodným súborom: `novy/fotky-vymena/upload-268.json` (pole `og`, súkromné pracovné repo) | v produkte presunúť pôvodnú fotku späť na 1. miesto, novú zmazať |
+
+Overené na živom webe obsahom: 268/268 zhoda.
