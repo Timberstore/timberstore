@@ -124,3 +124,13 @@ Dôvod: úplný import 12. 12. o 00:10 stiahol pri 837 z 1 023 vymenených produ
 | Import #4, Položky úplného importu → Obrázky | zaškrtnuté | odškrtnuté | nové produkty dostanú fotky z feedu ako doteraz; existujúcim sa fotky z feedu už neprepisujú. Zmena hlavnej fotky v Mergade sa na existujúci produkt už neprenesie. | zaškrtnúť a Uložiť |
 
 Import #9 (idealnonstop) bez zmeny.
+
+## 2026-12-12/13 · Hlavné fotky produktov – kolo 5 (1 212 produktov)
+
+Produkty → detail produktu → Obrázky: nahraná nová hlavná fotka (produkt zväčšený na 92 % plátna 1600×1200) a posunutá na 1. miesto, predošlá hlavná fotka zmazaná, ostatné fotky galérie bez zmeny. Rozsah: 833 produktov, ktorým import #4 12. 12. vrátil pôvodnú fotku, 186 schválených z kola 4 a 193 už vymenených (len zväčšenie). Schválil Samuel („pome na to“, 12. 12.) po Danielovom súhlase s úpravou importu.
+
+| Čo | Pôvodný stav | Vrátenie |
+|---|---|---|
+| 1 212 produktov, nová fotka na 1. mieste, predošlá hlavná fotka zmazaná | predošlá hlavná fotka; zoznam `novy/fotky-vymena/upload-5.json` (pole `og`), pôvodné fotky z feedu v `novy/fotky-vymena/zaloha-povodne/` (súkromné pracovné repo) | nahrať súbor zo zálohy a dať ho na 1. miesto, novú zmazať |
+
+1 212/1 212 uložení SAVED, overené na živom webe obsahom: 1 212/1 212 zhoda. 9 produktov s 404 v detaile vynechaných.
