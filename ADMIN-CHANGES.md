@@ -112,3 +112,15 @@ Produkty → detail produktu → Obrázky: nahraná nová hlavná fotka (malý p
 | 268 produktov, nová fotka na 1. mieste, pôvodná hlavná fotka zmazaná (ostatné fotky galérie bez zmeny) | pôvodná hlavná fotka; zoznam `novy/fotky-vymena/upload-268.json` (pole `og`), súbory v plnom rozlíšení v `novy/fotky-vymena/zaloha-povodne/` (súkromné pracovné repo) | nahrať pôvodný súbor zo zálohy a dať ho na 1. miesto, novú zmazať |
 
 Overené na živom webe obsahom: 268/268 zhoda.
+
+## 2026-12-12 · Automatický import #4 (Mergado-Demos) už neprepisuje obrázky
+
+Produkty → Automatické importy → #4 → Položky úplného importu → **Obrázky**: odškrtnuté. Schválil Daniel (WhatsApp 12. 12. 21:08, „Môžeš, jasne“, cez Samuela). Overené po znovunačítaní stránky: Obrázky nezaškrtnuté, ostatné položky (Názov, Cena, Sklad, Popis …) bez zmeny.
+
+Dôvod: úplný import 12. 12. o 00:10 stiahol pri 837 z 1 023 vymenených produktov fotky z feedu znova a naše nové hlavné fotky prepísal (Mergado v noci prepočítalo projekt a zmenili sa adresy obrázkov vo feede). Kontrola: `novy/fotky-vymena/kontrola-vymenenych-12-12.json` (súkromné pracovné repo).
+
+| Kde | Pôvodný stav | Teraz | Dopad | Vrátenie |
+|---|---|---|---|---|
+| Import #4, Položky úplného importu → Obrázky | zaškrtnuté | odškrtnuté | nové produkty dostanú fotky z feedu ako doteraz; existujúcim sa fotky z feedu už neprepisujú. Zmena hlavnej fotky v Mergade sa na existujúci produkt už neprenesie. | zaškrtnúť a Uložiť |
+
+Import #9 (idealnonstop) bez zmeny.
