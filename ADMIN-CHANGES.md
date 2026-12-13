@@ -56,3 +56,15 @@ Klient potvrdil aktiváciu buildu v0.6.12. Čistá mobilná relácia následne o
 - Po overení CDN nahradiť iba existujúci Timber loader jeho verziovaným cieľom; ostatné integrácie ponechať. Overiť čistú reláciu s `Timber.version = TimberLoader.version = v0.7.2`, `preview = false`. Rollback je uložený v0.7.1 loader.
 
 - Doplnenie po publikácii v0.7.2: PR #45 zlúčený do main, stabilný tag/release vydané, priame CDN súbory zhodné s manifestom a smoke 375/1440px prešiel až po osobné údaje bez odoslania. Čistá produkčná relácia stále v0.7.1, preview vypnuté; aktivácia sa neuskutočnila. [Dôkaz](docs/releases/v0.7.2/PUBLISHED.json).
+
+## 2026-12-13 · Vianočný pruh – produkcia v0.7.7-vianoce.1
+
+Vzhľad a obsah → Editor → HTML kódy → Záhlavie (loader): `var PROD = 'v0.7.7';` → `var PROD = 'v0.7.7-vianoce.1';`. Nič iné v záhlaví sa nemenilo (zmena +10 znakov, jediný výskyt). Schválil Samuel 13. 12. („sprav to ty, nahoď to“); úloha od Daniela cez Samuela.
+
+| Čo | Pôvodný stav | Vrátenie |
+|---|---|---|
+| Loader PROD | `var PROD = 'v0.7.7';` (záloha titulky pred zmenou v súkromnom pracovnom repe `novy/shoptet-zalohy/2026-12-13-titulka-pred-vianocnym-pruhom.html`) | vrátiť `'v0.7.7'` a Uložiť |
+
+Verzia `v0.7.7-vianoce.1` = živá v0.7.7 + modul `holiday-notice` (vetva `hotfix/vianocny-pruh`, nie v0.7.8). Pruh hore na každej stránke: do 15. 12. „Objednávky do 15. 12. doručíme do Vianoc.“, potom len „Počas sviatkov máme zatvorené – objednávať môžete aj naďalej, odošleme ich od 8. 1. 2027.“; od 8. 1. 2027 sa nezobrazí. Objednávanie neobmedzuje. Overené po uložení bez preview: titulka, košík, kategória → `PROD = 'v0.7.7-vianoce.1'`, `Timber.version` sedí, pruh 1×, tlačidlá Do košíka bez zmeny.
+
+Po 8. 1. 2027: ďalšie vydanie (napr. v0.7.8) pruh nemá, stačí prepnúť PROD.
