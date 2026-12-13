@@ -1,5 +1,10 @@
 // Customer-facing texts (Slovak). No hard-coded strings in modules.
 export const TEXTS = {
+  holidayNotice: {
+    delivery: 'Objednávky do 15. 12. doručíme do Vianoc.',
+    holiday:
+      'Počas sviatkov máme zatvorené – objednávať môžete aj naďalej, odošleme ich od 8. 1. 2027.',
+  },
   auditPreview: {
     contacts: 'Kontakty',
     support: 'Sme tu pre vás',

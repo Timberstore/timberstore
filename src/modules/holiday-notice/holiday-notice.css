@@ -1,0 +1,43 @@
+/* Christmas 2026 notice bar (module holiday-notice). */
+.ts-holiday-notice {
+  position: relative;
+  z-index: 1001;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  background: #24402f;
+  color: #f6efe4;
+  font: 500 14px/1.4 Inter, system-ui, sans-serif;
+  text-align: center;
+}
+
+.ts-holiday-notice::before {
+  content: '★';
+  color: #e3c27a;
+}
+
+.ts-holiday-notice b {
+  color: #fff;
+  font-weight: 700;
+}
+
+.ts-holiday-notice b::after {
+  content: '·';
+  margin-left: 10px;
+  color: rgb(246 239 228 / 45%);
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  .ts-holiday-notice {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .ts-holiday-notice b::after {
+    content: none;
+  }
+}
