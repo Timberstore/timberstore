@@ -1,7 +1,19 @@
 // Customer-facing texts (Slovak). No hard-coded strings in modules.
 export const TEXTS = {
   holidayNotice: {
+    title: 'Vianočné doručovanie',
+    intro: 'Milí zákazníci, aj náš tím a naši dodávatelia si počas Vianoc doprajú chvíľku oddychu.',
+    ownLabel: 'Produkty na našom sklade',
+    centralLabel: 'Produkty z centrálnych skladov',
+    ownDate: 'Odosielame do 18. 12. 2026.',
+    centralDate: 'Odosielame po 8. 1. 2027.',
+    orders: 'Objednávky môžete vytvárať počas celých sviatkov.',
+    thanks: 'Ďakujeme za vašu trpezlivosť a pochopenie.',
+    wishes: 'Prajeme vám krásne a pokojné Vianoce!',
+    team: 'Váš tím Timber Store',
+    confirm: 'ROZUMIEM',
     delivery: 'Centrálny sklad: objednávky do 15. 12. do 11:00 doručíme do Vianoc, neskoršie expedujeme od 8. 1.',
+    resumed: 'Tovar skladom expedujeme od 8. 1. 2027.',
     stock: 'Tovar skladom expedujeme do 18. 12.',
     central: 'Tovar z centrálnych skladov expedujeme až od 8. 1. 2027.',
     greeting: 'Prajeme Vám krásne sviatky!',

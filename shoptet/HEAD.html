@@ -1,0 +1,100 @@
+<!-- TS interny rezim (10. 12. 2026): ?ts_interne=1 zapne, ?ts_interne=0 vypne. Interne navstevy: GA4 traffic_type=internal, Meta pixel a Bing UET vypnute, GTM premenna ts_interne. -->
+<script>
+(function () {
+  var m = location.search.match(/[?&]ts_interne=([01])/);
+  if (m) {
+    if (m[1] === '1') {
+      document.cookie = 'ts_interne=1; max-age=31536000; path=/; SameSite=Lax';
+    } else {
+      document.cookie = 'ts_interne=; max-age=0; path=/; SameSite=Lax';
+    }
+  }
+  if (!/(?:^|;\s*)ts_interne=1/.test(document.cookie)) return;
+  window.tsInterne = true;
+  window.dataLayer = window.dataLayer || [];
+  (function () { window.dataLayer.push(arguments); })('set', { traffic_type: 'internal' });
+  window.dataLayer.push({ ts_interne: '1' });
+  window.fbq = window._fbq = function () {};
+  try { Object.defineProperty(window, 'UET', { configurable: false, get: function () { return function () { this.push = function () {}; }; }, set: function () {} }); } catch (e) {}
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div');
+    b.textContent = 'interný režim';
+    b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#1f2328;color:#fff;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:6px;opacity:.8;pointer-events:none';
+    document.body.appendChild(b);
+  });
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.myshoptet.com/usr/apollo.jakubtursky.sk/user/documents/assets/kategorie/main.css?v=15">
+<link rel="stylesheet" href="/user/documents/allstyle.css?v=1111">
+
+<!-- Timberstore v0.7.7-vianoce.3 target for manual activation. -->
+<script>
+(function () {
+  /* jshint evil: true */
+
+  var BASE = 'https://cdn.jsdelivr.net/gh/Timberstore/timberstore@';
+  var PROD = 'v0.7.7-vianoce.3';
+
+  var root = document.documentElement;
+  var pageLoadingTimer;
+
+  // Restore the catalogue view before its first paint, even on a slow bundle.
+  try {
+    root.classList.toggle('ts-view-list', localStorage.getItem('ts-product-view') === 'list');
+  } catch (err) { /* Storage may be unavailable; the default grid still works. */ }
+
+
+  root.classList.add('timber-page-loading');
+
+  pageLoadingTimer = window.setTimeout(function () {
+    root.classList.remove('timber-page-loading');
+  }, 1500);
+
+  var q = location.search.match(/[?&]ts_preview=([\w.\-]+)(?:&|$)/);
+
+  var valid = /^(v\d+\.\d+\.\d+(-(rc|vianoce)\.\d+)?|[0-9a-f]{7,40})$/;
+  if (q && (q[1] === 'off' || valid.test(q[1]))) {
+    if (q[1] === 'off') {
+      document.cookie = 'ts_preview=; max-age=0; path=/';
+    } else {
+      document.cookie = 'ts_preview=' + q[1] + '; max-age=604800; path=/';
+    }
+  }
+
+  var c = document.cookie.match(/(?:^|;\s*)ts_preview=([^;]+)/);
+  var ok = c && valid.test(c[1]);
+  var v = ok ? c[1] : PROD;
+
+  window.TimberLoader = {
+    version: v,
+    preview: !!ok,
+    pageLoadingTimer: pageLoadingTimer
+  };
+
+  if (!v) return;
+
+  // Oprava mobilnej galerie pre v0.6.5, 12. 10. 2026.
+  var cssUrl = BASE + v + '/dist/timber.min.css';
+
+  if (!ok && v === 'v0.6.5') {
+    cssUrl = '/user/documents/upload/timber-galeria-20261012.css';
+  }
+
+  document.write('<link rel="stylesheet" href="' + cssUrl + '">');
+
+  // Dotykova galeria nema volat zatvorenie neotvorenej lupy.
+  if (!ok && v === 'v0.6.5') {
+    document.addEventListener('mouseout', function (e) {
+      if (window.matchMedia('(hover: none) and (pointer: coarse)').matches &&
+          e.target instanceof Element &&
+          e.target.closest('.p-image-wrapper .mousetrap')) {
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  var s = document.createElement('script');
+  s.src = BASE + v + '/dist/timber.min.js';
+  document.head.appendChild(s);
+})();
+</script>

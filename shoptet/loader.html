@@ -1,10 +1,10 @@
-<!-- Timberstore v0.7.7-vianoce.2 target for manual activation. -->
+<!-- Timberstore v0.7.7-vianoce.3 target for manual activation. -->
 <script>
 (function () {
   /* jshint evil: true */
 
   var BASE = 'https://cdn.jsdelivr.net/gh/Timberstore/timberstore@';
-  var PROD = 'v0.7.7-vianoce.2';
+  var PROD = 'v0.7.7-vianoce.3';
 
   var root = document.documentElement;
   var pageLoadingTimer;
@@ -21,9 +21,10 @@
     root.classList.remove('timber-page-loading');
   }, 1500);
 
-  var q = location.search.match(/[?&]ts_preview=([\w.\-]+)/);
+  var q = location.search.match(/[?&]ts_preview=([\w.\-]+)(?:&|$)/);
 
-  if (q) {
+  var valid = /^(v\d+\.\d+\.\d+(-(rc|vianoce)\.\d+)?|[0-9a-f]{7,40})$/;
+  if (q && (q[1] === 'off' || valid.test(q[1]))) {
     if (q[1] === 'off') {
       document.cookie = 'ts_preview=; max-age=0; path=/';
     } else {
@@ -31,8 +32,8 @@
     }
   }
 
-  var c = document.cookie.match(/(?:^|; )ts_preview=([\w.\-]+)/);
-  var ok = c && /^(v\d+\.\d+\.\d+(-rc\.\d+)?|[0-9a-f]{7,40})$/.test(c[1]);
+  var c = document.cookie.match(/(?:^|;\s*)ts_preview=([^;]+)/);
+  var ok = c && valid.test(c[1]);
   var v = ok ? c[1] : PROD;
 
   window.TimberLoader = {

@@ -41,3 +41,106 @@
     content: none;
   }
 }
+
+html:has(dialog.ts-xmas[open]),
+body:has(dialog.ts-xmas[open]) {
+  overflow: hidden !important;
+}
+
+dialog.ts-xmas::backdrop {
+  background: rgb(12 21 17 / 78%);
+}
+
+dialog.ts-xmas[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(540px, 94vw);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(14px, 4vw, 30px);
+  border: none;
+  border-top: 5px solid #c97a2b;
+  border-radius: 16px;
+  background: #faf3eb;
+  color: #423e3e;
+  text-align: center;
+  font: 16px/1.45 'Open Sans', sans-serif;
+  overscroll-behavior: contain;
+}
+
+.ts-xmas .ts-xmas-copy {
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline-offset: 3px;
+  scrollbar-width: thin;
+}
+
+.ts-xmas-copy > div {
+  color: #a45b16;
+  font-size: 22px;
+}
+
+.ts-xmas #ts-xmas-title {
+  color: #24402f;
+  font: 800 clamp(23px, 5vw, 32px)/1.15 Raleway, sans-serif;
+  margin: 6px 0 14px;
+  text-transform: none;
+}
+
+dialog.ts-xmas p {
+  margin: 12px 0 0;
+  font: inherit;
+  color: inherit;
+}
+
+dialog.ts-xmas article {
+  margin-top: 12px;
+  padding: 12px;
+  background: white;
+  border-left: 4px solid #c97a2b;
+  border-radius: 8px;
+}
+
+dialog.ts-xmas article + article {
+  border-color: #24402f;
+}
+
+dialog.ts-xmas b {
+  display: block;
+  color: #24402f;
+}
+
+dialog.ts-xmas button {
+  flex: none;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #c97a2b;
+  color: #1c140d;
+  font: 800 17px/1.2 Raleway, sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+dialog.ts-xmas button:focus-visible {
+  outline: 3px solid #24402f;
+  outline-offset: 3px;
+}
+
+@media (max-width: 500px), (max-height: 700px) {
+  dialog.ts-xmas[open] { font-size: 14px; gap: 12px; }
+  dialog.ts-xmas article { padding: 8px; }
+}
+
+dialog.ts-xmas .ts-xmas-copy:focus {
+  outline: 2px solid #c97a2b;
+  border-radius: 6px;
+}
+dialog.ts-xmas .ts-xmas-copy:focus:not(:focus-visible) { outline: none; }
