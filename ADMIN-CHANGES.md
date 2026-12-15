@@ -84,3 +84,7 @@ Lokálny test zostavených súborov v Chromiu na izolovanej stránke pri 320, 39
 ### Potvrdené nasadenie v0.7.7-vianoce.2 – 15. 12. 2026 o 10:39 CET
 
 Po aktivácii v Shoptete overená živá titulka www.timberstore.sk v Chromiu (desktop 1440 px, emulovaný mobil 390 px). TimberLoader.version aj Timber.version zhodne v0.7.7-vianoce.2, preview vypnuté. JS a CSS z jsDelivr HTTP 200. V oboch zobrazeniach jeden tmavozelený pás bez vodorovného pretečenia, správna fáza 1 pred 11:00 Europe/Bratislava vrátane expedície neskorších objednávok z centrálneho skladu od 8. 1.
+
+### 15. 12. 2026 · Finálna vianočná produkcia v0.7.7-vianoce.6
+
+Majiteľ nahradil Záhlavie Shoptetu z verzie .5. Živý HEAD zodpovedá shoptet/HEAD.html z vydania .6. Produkcia je pevne nastavená na .6, staré ts_preview odkazy sú neúčinné a loader odstraňuje preview cookies. Pri návrate na .5 zachovať nový loader a vrátiť iba PROD. [Kontrola](docs/releases/v0.7.7-vianoce.6.md).
