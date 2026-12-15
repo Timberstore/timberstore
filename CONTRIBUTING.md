@@ -164,6 +164,8 @@ Všechno povinné, u každého releasu:
 
 ### 3.4 Výkonový rozpočet
 
+- **Vianočný pruh 0.7.7-vianoce.2** – rovnaké dočasné limity JS 36.5 a CSS 32.5 KiB gzip ako pri .1. Tri fázy a automatické skrytie podľa Bratislavy. Nasadenie a rollback v [ADMIN-CHANGES.md](ADMIN-CHANGES.md).
+
 - **Vianočný pruh `0.7.7-vianoce.1` (13. 12. 2026):** hotfix nad živou v0.7.7 (nie nad v0.7.8), iba modul `holiday-notice` – pruh hore na každej stránke (do 15. 12. aj „doručíme do Vianoc“, 16. 12.–7. 1. len dovolenka, od 8. 1. 2027 nič). Objednávanie neobmedzuje. JS limit 36.5 KiB len pre túto verziu (+0.25, dočasný modul), namerané 36.31 / 32.22 KiB. Schválil Samuel (13. 12.). Po 8. 1. modul odstrániť.
 
 - **Schválená stabilná `0.7.6` (1. 11. 2026):** preberá limity rc.0–rc.4 JS 36.25 / CSS 32.5 KiB bez zvýšenia; namerané 36.13 / 32.11 KiB. CSS identické s rc.4, len aktivácia schváleného frontendového modulu aj mimo preview a verzia buildu. Majiteľ schválil release a prepne PROD v Shoptete sám. Staršie limity/tagy nezmenené. Safari/iPhone a PageSpeed NOT TESTED.

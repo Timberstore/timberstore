@@ -68,3 +68,15 @@ Vzhľad a obsah → Editor → HTML kódy → Záhlavie (loader): `var PROD = 'v
 Verzia `v0.7.7-vianoce.1` = živá v0.7.7 + modul `holiday-notice` (vetva `hotfix/vianocny-pruh`, nie v0.7.8). Pruh hore na každej stránke: do 15. 12. „Objednávky do 15. 12. doručíme do Vianoc.“, potom len „Počas sviatkov máme zatvorené – objednávať môžete aj naďalej, odošleme ich od 8. 1. 2027.“; od 8. 1. 2027 sa nezobrazí. Objednávanie neobmedzuje. Overené po uložení bez preview: titulka, košík, kategória → `PROD = 'v0.7.7-vianoce.1'`, `Timber.version` sedí, pruh 1×, tlačidlá Do košíka bez zmeny.
 
 Po 8. 1. 2027: ďalšie vydanie (napr. v0.7.8) pruh nemá, stačí prepnúť PROD.
+
+## v0.7.7-vianoce.2 – pripravené na ručné prepnutie
+
+Základ v0.7.7-vianoce.1. Zmena textov a časovania iba v holiday-notice, bez zmeny CSS a objednávania.
+Časy Europe/Bratislava (všetky tri termíny sú CET, UTC+1). Do 15. 12. 2026 11:00 platí garancia pre centrálny sklad, neskoršie objednávky expedujeme od 8. 1. Od 11:00 ostáva expedícia skladového tovaru do 18. 12. vrátane. Od 19. 12. 00:00 platí sviatočný oznam. Od 8. 1. 2027 00:00 sa pás skryje. Časovač dopĺňa kontrola pri návrate na stránku.
+
+1. Overiť cez jsDelivr oba súbory v dist (timber.min.js a timber.min.css) proti tagu.
+2. Shoptet → Vzhľad a obsah → Editor → HTML kódy → Záhlavie. V existujúcom loaderi zmeniť iba `var PROD = 'v0.7.7-vianoce.1';` na `var PROD = 'v0.7.7-vianoce.2';` a uložiť. Nepridávať druhý loader.
+3. V súkromnom okne overiť titulku, produkt a košík. TimberLoader.preview musí byť false, TimberLoader.version aj Timber.version musia byť v0.7.7-vianoce.2. Overiť jediný pás podľa fázy, od 8. 1. žiadny.
+4. Rollback – vrátiť pôvodný riadok s v0.7.7-vianoce.1, uložiť a zopakovať kontrolu. Pozor na pôvodnú garanciu až do konca 15. 12.
+
+Lokálny test zostavených súborov v Chromiu na izolovanej stránke pri 320, 390 a 1440 px (New York, Tokio, Bratislava). Všetky tri hranice overené 1 ms pred a presne pri prechode bez obnovenia, vrátane skrytia a kontroly duplicít.
