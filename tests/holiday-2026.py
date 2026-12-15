@@ -32,9 +32,13 @@ with sync_playwright() as pw:
     def at(date):
         page.evaluate("""date=>{Date.now=()=>Date.parse(date);
         document.dispatchEvent(new Event('visibilitychange'))}""", date)
+    context.add_cookies([dict(name='ts_preview',value='v0.7.7-vianoce.4',url='https://shop.test/')])
+    visit('')
+    assert page.evaluate("Timber.version==='v0.7.7-vianoce.6' && !document.cookie.includes('ts_preview=')")
     for tag in ['v0.7.7-vianoce.2', 'v0.7.7-vianoce.3', 'v0.7.7-vianoce.4', 'v0.7.7-vianoce.5', 'v1.2.3-vianoce.12','v1.0.2-rc.4','123456a']:
         visit('ts_preview=' + tag + '&ts_interne=1')
-        assert page.evaluate('TimberLoader.version') == tag
+        assert page.evaluate('TimberLoader.version') == 'v0.7.7-vianoce.6'
+        assert page.evaluate("!TimberLoader.preview && !document.cookie.includes('ts_preview=')")
         assert page.evaluate("tsInterne && dataLayer[0][1].traffic_type==='internal' && dataLayer[1].ts_interne==='1' && !!fbq && !!UET")
     visit('ts_preview=off&ts_interne=0')
     visit('ts_preview=v1.2.3-vianoce.3/invalid')

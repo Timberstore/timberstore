@@ -56,21 +56,21 @@ dialog.ts-xmas[open] {
   inset: 0;
   margin: auto;
   box-sizing: border-box;
-  width: min(540px, 94vw);
+  width: min(490px, 94vw);
   max-width: none;
   max-height: 94vh;
   max-height: 94dvh;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: clamp(14px, 3vw, 24px);
+  gap: 12px;
+  padding: clamp(12px, 3vw, 18px);
   border: none;
   border-top: 5px solid #c97a2b;
   border-radius: 16px;
   background: #faf3eb;
   color: #423e3e;
   text-align: center;
-  font: 16px/1.45 'Open Sans', sans-serif;
+  font: 400 14px/1.4 'Open Sans', sans-serif;
   overscroll-behavior: contain;
 }
 
@@ -88,20 +88,20 @@ dialog.ts-xmas[open] {
 
 .ts-xmas #ts-xmas-title {
   color: #24402f;
-  font: 800 clamp(23px, 5vw, 32px)/1.15 Raleway, sans-serif;
-  margin: 6px 0 14px;
+  font: 600 24px/1.2 Raleway, sans-serif;
+  margin: 4px 0 8px;
   text-transform: none;
 }
 
 dialog.ts-xmas p {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   font: inherit;
   color: inherit;
 }
 
 dialog.ts-xmas article {
-  margin-top: 12px;
-  padding: 8px;
+  margin-top: 9px;
+  padding: 6px 8px;
   background: white;
   border-left: 4px solid #c97a2b;
   border-radius: 8px;
@@ -115,13 +115,13 @@ dialog.ts-xmas article + article {
 dialog.ts-xmas button {
   flex: none;
   width: 100%;
-  padding: 16px;
+  padding: 14px;
   border: 0;
   border-radius: 8px;
   background: #aa5516;
   color: #fff;
-  font: 800 17px/1.2 Raleway, sans-serif;
-  letter-spacing: 1px;
+  font: 600 14px/1.2 'Open Sans', sans-serif;
+  letter-spacing: normal;
   cursor: pointer;
 }
 
@@ -130,9 +130,8 @@ dialog.ts-xmas button:focus-visible {
   outline-offset: 3px;
 }
 
-@media (max-width: 500px), (max-height: 700px) {
-  dialog.ts-xmas[open] { font-size: 14px; gap: 12px; }
-  dialog.ts-xmas article { padding: 8px; }
+dialog.ts-xmas strong {
+  font: 600 14px/1.3 'Open Sans', sans-serif;
 }
 
 .ts-xdate {
@@ -157,7 +156,7 @@ dialog.ts-xmas article + article {
 
 dialog.ts-xmas article :is(.ts-checkout-stock-accent, .ts-checkout-dispatch-accent, .ts-xdate) {
   color: var(--warehouse);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 dialog.ts-xmas article div > span:last-of-type:not([class]),
@@ -166,8 +165,11 @@ dialog.ts-xmas article strong {
 }
 
 dialog.ts-xmas article .ts-xdate {
-  font: 800 clamp(24px, 5vw, 30px)/1.2 Raleway, sans-serif;
-  margin: 3px 0;
+  font: 600 22px/1.2 'Open Sans', sans-serif;
+  letter-spacing: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-synthesis: none;
+  margin: 2px 0;
 }
 
 dialog.ts-xmas article > span {

@@ -27,13 +27,13 @@
 <link rel="stylesheet" href="https://cdn.myshoptet.com/usr/apollo.jakubtursky.sk/user/documents/assets/kategorie/main.css?v=15">
 <link rel="stylesheet" href="/user/documents/allstyle.css?v=1111">
 
-<!-- Timberstore v0.7.7-vianoce.5 target for manual activation. -->
+<!-- Timberstore v0.7.7-vianoce.6 target for manual activation. -->
 <script>
 (function () {
   /* jshint evil: true */
 
   var BASE = 'https://cdn.jsdelivr.net/gh/Timberstore/timberstore@';
-  var PROD = 'v0.7.7-vianoce.5';
+  var PROD = 'v0.7.7-vianoce.6';
 
   var root = document.documentElement;
   var pageLoadingTimer;
@@ -50,51 +50,23 @@
     root.classList.remove('timber-page-loading');
   }, 1500);
 
-  var q = location.search.match(/[?&]ts_preview=([\w.\-]+)(?:&|$)/);
-
-  var valid = /^(v\d+\.\d+\.\d+(-(rc|vianoce)\.\d+)?|[0-9a-f]{7,40})$/;
-  if (q && (q[1] === 'off' || valid.test(q[1]))) {
-    if (q[1] === 'off') {
-      document.cookie = 'ts_preview=; max-age=0; path=/';
-    } else {
-      document.cookie = 'ts_preview=' + q[1] + '; max-age=604800; path=/';
-    }
-  }
-
-  var c = document.cookie.match(/(?:^|;\s*)ts_preview=([^;]+)/);
-  var ok = c && valid.test(c[1]);
-  var v = ok ? c[1] : PROD;
+  // Never select production assets from a URL or cookie.
+  try {
+    var expired = 'ts_preview=; Max-Age=0; Path=/; SameSite=Lax';
+    document.cookie = expired;
+    document.cookie = expired + '; Domain=timberstore.sk';
+  } catch (err) { /* Blocked cookies cannot override PROD either. */ }
 
   window.TimberLoader = {
-    version: v,
-    preview: !!ok,
+    version: PROD,
+    preview: false,
     pageLoadingTimer: pageLoadingTimer
   };
 
-  if (!v) return;
-
-  // Oprava mobilnej galerie pre v0.6.5, 12. 10. 2026.
-  var cssUrl = BASE + v + '/dist/timber.min.css';
-
-  if (!ok && v === 'v0.6.5') {
-    cssUrl = '/user/documents/upload/timber-galeria-20261012.css';
-  }
-
-  document.write('<link rel="stylesheet" href="' + cssUrl + '">');
-
-  // Dotykova galeria nema volat zatvorenie neotvorenej lupy.
-  if (!ok && v === 'v0.6.5') {
-    document.addEventListener('mouseout', function (e) {
-      if (window.matchMedia('(hover: none) and (pointer: coarse)').matches &&
-          e.target instanceof Element &&
-          e.target.closest('.p-image-wrapper .mousetrap')) {
-        e.stopPropagation();
-      }
-    }, true);
-  }
-
+  var dist = BASE + PROD + '/dist/timber.min.';
+  document.write('<link rel="stylesheet" href="' + dist + 'css">');
   var s = document.createElement('script');
-  s.src = BASE + v + '/dist/timber.min.js';
+  s.src = dist + 'js';
   document.head.appendChild(s);
 })();
 </script>

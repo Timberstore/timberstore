@@ -1,3 +1,7 @@
+## [0.7.7-vianoce.6](docs/releases/v0.7.7-vianoce.6.md)
+
+- Jemnejšia typografia dialógu a pevná verzia v HEAD. Staré odkazy ani cookies už neaktivujú preview.
+
 ## [0.7.7-vianoce.5](docs/releases/v0.7.7-vianoce.5.md)
 
 - Vianočné doručovanie s poludňajšou uzávierkou 18/12, nedeliteľnými dátumami a automatickým obnovením prvkov košíka 08/01. Potvrdenia z .4 zostávajú platné.
