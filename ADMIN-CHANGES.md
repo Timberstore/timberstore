@@ -80,3 +80,7 @@ Základ v0.7.7-vianoce.1. Zmena textov a časovania iba v holiday-notice, bez zm
 4. Rollback – vrátiť pôvodný riadok s v0.7.7-vianoce.1, uložiť a zopakovať kontrolu. Pozor na pôvodnú garanciu až do konca 15. 12.
 
 Lokálny test zostavených súborov v Chromiu na izolovanej stránke pri 320, 390 a 1440 px (New York, Tokio, Bratislava). Všetky tri hranice overené 1 ms pred a presne pri prechode bez obnovenia, vrátane skrytia a kontroly duplicít.
+
+### Potvrdené nasadenie v0.7.7-vianoce.2 – 15. 12. 2026 o 10:39 CET
+
+Po aktivácii v Shoptete overená živá titulka www.timberstore.sk v Chromiu (desktop 1440 px, emulovaný mobil 390 px). TimberLoader.version aj Timber.version zhodne v0.7.7-vianoce.2, preview vypnuté. JS a CSS z jsDelivr HTTP 200. V oboch zobrazeniach jeden tmavozelený pás bez vodorovného pretečenia, správna fáza 1 pred 11:00 Europe/Bratislava vrátane expedície neskorších objednávok z centrálneho skladu od 8. 1.
