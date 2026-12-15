@@ -63,7 +63,7 @@ dialog.ts-xmas[open] {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: clamp(14px, 4vw, 30px);
+  padding: clamp(14px, 3vw, 24px);
   border: none;
   border-top: 5px solid #c97a2b;
   border-radius: 16px;
@@ -101,7 +101,7 @@ dialog.ts-xmas p {
 
 dialog.ts-xmas article {
   margin-top: 12px;
-  padding: 12px;
+  padding: 8px;
   background: white;
   border-left: 4px solid #c97a2b;
   border-radius: 8px;
@@ -111,10 +111,6 @@ dialog.ts-xmas article + article {
   border-color: #24402f;
 }
 
-dialog.ts-xmas b {
-  display: block;
-  color: #24402f;
-}
 
 dialog.ts-xmas button {
   flex: none;
@@ -122,8 +118,8 @@ dialog.ts-xmas button {
   padding: 16px;
   border: 0;
   border-radius: 8px;
-  background: #c97a2b;
-  color: #1c140d;
+  background: #aa5516;
+  color: #fff;
   font: 800 17px/1.2 Raleway, sans-serif;
   letter-spacing: 1px;
   cursor: pointer;
@@ -139,8 +135,46 @@ dialog.ts-xmas button:focus-visible {
   dialog.ts-xmas article { padding: 8px; }
 }
 
-dialog.ts-xmas .ts-xmas-copy:focus {
-  outline: 2px solid #c97a2b;
-  border-radius: 6px;
+.ts-xdate {
+  white-space: nowrap;
+  font-weight: 700;
 }
-dialog.ts-xmas .ts-xmas-copy:focus:not(:focus-visible) { outline: none; }
+
+dialog.ts-xmas .ts-xmas-copy:focus {
+  outline: none;
+}
+
+dialog.ts-xmas article {
+  --warehouse: var(--ts-color-positive-ink);
+  line-height: 1.3;
+  border-color: var(--warehouse);
+}
+
+dialog.ts-xmas article + article {
+  --warehouse: var(--ts-color-accent);
+  border-color: var(--warehouse);
+}
+
+dialog.ts-xmas article :is(.ts-checkout-stock-accent, .ts-checkout-dispatch-accent, .ts-xdate) {
+  color: var(--warehouse);
+  font-weight: 800;
+}
+
+dialog.ts-xmas article div > span:last-of-type:not([class]),
+dialog.ts-xmas article strong {
+  display: block;
+}
+
+dialog.ts-xmas article .ts-xdate {
+  font: 800 clamp(24px, 5vw, 30px)/1.2 Raleway, sans-serif;
+  margin: 3px 0;
+}
+
+dialog.ts-xmas article > span {
+  font-size: 19px;
+}
+
+.ts-holiday-notice strong,
+.ts-holiday-notice b span {
+  color: inherit;
+}

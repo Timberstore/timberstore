@@ -11,7 +11,7 @@ fixture = '<!doctype html><head>' + head + '''</head>
 <ul class="site-msg-custom">
 <li>Tovar skladom expedujeme zvyčajne do 1–2 pracovných dní.</li>
 <li>Tovar z externých skladov expedujeme zvyčajne do 5 pracovných dní.</li>
-<li>Other</li></ul><input type="radio" checked>'''
+<li>V prípade otázok nás kontaktujte na info@timberstore.sk</li><li>Other</li></ul><input type="radio" checked>'''
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     def at(date):
         page.evaluate("""date=>{Date.now=()=>Date.parse(date);
         document.dispatchEvent(new Event('visibilitychange'))}""", date)
-    for tag in ['v0.7.7-vianoce.2', 'v0.7.7-vianoce.3', 'v0.7.7-vianoce.4', 'v1.2.3-vianoce.12','v1.0.2-rc.4','123456a']:
+    for tag in ['v0.7.7-vianoce.2', 'v0.7.7-vianoce.3', 'v0.7.7-vianoce.4', 'v0.7.7-vianoce.5', 'v1.2.3-vianoce.12','v1.0.2-rc.4','123456a']:
         visit('ts_preview=' + tag + '&ts_interne=1')
         assert page.evaluate('TimberLoader.version') == tag
         assert page.evaluate("tsInterne && dataLayer[0][1].traffic_type==='internal' && dataLayer[1].ts_interne==='1' && !!fbq && !!UET")
@@ -41,7 +41,16 @@ with sync_playwright() as pw:
     assert page.evaluate('!TimberLoader.preview && !window.tsInterne')
     d = page.locator('dialog.ts-xmas')
     lines = page.locator('.site-msg-custom li')
-    assert 'Produkty z centrálnych skladov budeme expedovať po 8. 1. 2027.' in lines.nth(1).inner_text()
+    assert 'Produkty z CENTRÁLNYCH SKLADOV budeme expedovať po 08/01/2027.' in lines.nth(1).inner_text()
+    assert lines.nth(2).inner_text().endswith('.sk.')
+    for width in [320,375,390,768,1440]:
+        page.set_viewport_size(dict(width=width,height=480))
+        assert page.locator('.ts-xdate').evaluate_all("""dates=>dates.length>=6 && dates.every(e=>{
+          const r=document.createRange(); r.selectNodeContents(e);
+          return r.getClientRects().length===1 && getComputedStyle(e).whiteSpace==='nowrap'
+        })""")
+    page.set_viewport_size(dict(width=320,height=480))
+    assert d.locator('button').evaluate("e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")==['rgb(255, 255, 255)','rgb(170, 85, 22)']
     at('2026-12-15T10:00Z')
     assert '11:00' not in lines.nth(1).inner_text()
     assert d.count()==1 and d.locator('button').bounding_box()['y'] < 440
@@ -49,16 +58,25 @@ with sync_playwright() as pw:
     page.mouse.click(1,1)
     page.mouse.wheel(0,600)
     assert d.is_visible() and page.evaluate('scrollY===0')
-    at('2026-12-18T22:59:59Z')
-    assert '18.' in d.inner_text()
-    at('2026-12-18T23:00Z')
-    assert 'po 8.' in d.inner_text() and 'sa skončila' in lines.first.inner_text()
+    at('2026-12-18T10:59:59.999Z')
+    assert '18/12/2026' in d.inner_text()
+    at('2026-12-18T11:00Z')
+    assert '08/01/2027' in d.inner_text() and 'pozastavená' in lines.first.inner_text()
     at('2027-01-07T22:59:59.999Z')
-    assert d.is_visible() and 'po 8. 1. 2027.' in page.locator('.site-msg.information').inner_text()
+    assert d.is_visible() and 'po 08/01/2027.' in page.locator('.site-msg.information').inner_text()
     at('2027-01-07T23:00Z')
     assert not page.locator('.site-msg.information').count()
     assert not d.count() and not page.locator('.ts-holiday-notice').count()
     assert '1–2' in lines.first.inner_text() and '5 pracovných' in lines.nth(1).inner_text()
+    box = page.locator('.site-msg-custom')
+    standard = box.evaluate('e=>e.outerHTML')
+    assert lines.nth(2).inner_text().endswith('.sk')
+    page.evaluate("window.originalNodes=[...document.querySelectorAll('.site-msg-custom span')]")
+    at('2026-12-18T10:59:59Z')
+    assert '12:00' in lines.first.inner_text()
+    at('2027-01-07T23:00Z')
+    assert box.evaluate('e=>e.outerHTML')==standard
+    assert page.evaluate('originalNodes.length===2 && originalNodes.every(e=>e.isConnected)')
     assert page.locator('input').is_checked() and lines.last.inner_text()=='Other'
     visit('')
     page.keyboard.press('Shift+Tab')

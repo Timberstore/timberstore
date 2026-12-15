@@ -61,6 +61,8 @@ export function syncCheckoutPriceAccents() {
 }
 
 let holidayLines;
+// Keep the normalized Apollo nodes, including any listeners, until the season ends.
+const originalsByLine = new WeakMap();
 
 export function setHolidayDispatch(lines) {
   holidayLines = lines;
@@ -70,7 +72,23 @@ export function setHolidayDispatch(lines) {
 export function syncCheckoutDispatchNote() {
   const t = TEXTS.checkout;
   for (const line of document.querySelectorAll(SEL.checkoutDispatchLines)) {
+    const saved = originalsByLine.get(line);
+    if (saved) {
+      if (!holidayLines) {
+        line.replaceChildren(...saved.nodes);
+        originalsByLine.delete(line);
+      } else if (saved.phase !== holidayLines && saved.type) {
+        line.innerHTML = holidayLines[saved.type] + (saved.type === 'dispatch' ? '.' : '');
+        saved.phase = holidayLines;
+      }
+      continue;
+    }
     const text = line.textContent.replace(/\s+/g, ' ').trim();
+    if (holidayLines && text === TEXTS.holidayNotice.contact) {
+      originalsByLine.set(line, { nodes: [...line.childNodes] });
+      line.append('.');
+      continue;
+    }
     for (const type of ['stock', 'dispatch']) {
       const prefix = t[type + 'Prefix'];
       const label = t[type + 'Accent'];
@@ -78,20 +96,18 @@ export function syncCheckoutDispatchNote() {
       const originals = type === 'stock'
         ? [t.stockNotice]
         : [t.originalDispatchNote, t.previousDispatchNote];
-      if (line.dataset.tsHoliday !== type && !originals.includes(text) &&
-          text !== prefix + label + suffix) continue;
-      if (holidayLines) {
-        if (line.dataset.tsHoliday !== type) line.dataset.tsHoliday = type;
-        if (line.textContent !== holidayLines[type]) line.textContent = holidayLines[type];
-      } else {
-        delete line.dataset.tsHoliday;
-        const className = 'ts-checkout-' + type + '-accent';
-        if (line.querySelector('.' + className) && text === prefix + label + suffix) break;
+      if (!originals.includes(text) && text !== prefix + label + suffix) continue;
+      const className = 'ts-checkout-' + type + '-accent';
+      if (!line.querySelector('.' + className) || text !== prefix + label + suffix) {
         const accent = document.createElement('span');
         accent.className = className;
         accent.textContent = label;
         line.replaceChildren(prefix, accent, suffix);
         if (type === 'dispatch') line.classList.remove('ts-checkout-dispatch-note');
+      }
+      if (holidayLines) {
+        originalsByLine.set(line, { nodes: [...line.childNodes], type, phase: holidayLines });
+        line.innerHTML = holidayLines[type] + (type === 'dispatch' ? '.' : '');
       }
       break;
     }

@@ -66,9 +66,9 @@ export default function syncDialog(lines) {
     const section = dialog.querySelector('section');
     if (section.dataset.stock !== lines.stock) {
       section.dataset.stock = lines.stock;
-      section.innerHTML = `<article><span aria-hidden="true">📦</span> <b>${lines.stock}</b></article>
-        <article><span aria-hidden="true">🚚</span> <b>${lines.dispatch}</b></article>
-        <p>${t.orders} ${t.thanks}</p>`;
+      section.innerHTML = `<article><span aria-hidden="true">📦</span> <div>${lines.stock}</div></article>
+        <article><span aria-hidden="true">🚚</span> <div>${lines.dispatch}</div></article>
+        <p>${t.orders}</p><p>${t.thanks}</p>`;
     }
     if (!dialog.open) {
       document.body.append(dialog);

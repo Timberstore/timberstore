@@ -1,3 +1,7 @@
+## [0.7.7-vianoce.5](docs/releases/v0.7.7-vianoce.5.md)
+
+- Vianočné doručovanie s poludňajšou uzávierkou 18/12, nedeliteľnými dátumami a automatickým obnovením prvkov košíka 08/01. Potvrdenia z .4 zostávajú platné.
+
 # v0.7.5 – approved product downloads and sidebar contacts (2026-11-01)
 
 ## 0.7.6 — Kontakty, nadpisy a oranžové sociálne ikony (2026-11-01)
