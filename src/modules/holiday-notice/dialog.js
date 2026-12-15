@@ -19,7 +19,7 @@ window.addEventListener('storage', (event) => {
   }
 });
 
-export default function syncDialog(active, holiday) {
+export default function syncDialog(lines) {
   let dialog = document.querySelector('dialog.ts-xmas');
   try {
     try {
@@ -27,7 +27,7 @@ export default function syncDialog(active, holiday) {
     } catch {
       // Keep the in-memory acknowledgement when storage is disabled.
     }
-    if (!active || acknowledged) return closeDialog(dialog);
+    if (!lines || acknowledged) return closeDialog(dialog);
     const t = TEXTS.holidayNotice;
     if (!dialog) {
       dialog = document.createElement('dialog');
@@ -64,13 +64,11 @@ export default function syncDialog(active, holiday) {
       });
     }
     const section = dialog.querySelector('section');
-    if (section.dataset.holiday !== String(holiday)) {
-      section.dataset.holiday = String(holiday);
-      section.innerHTML = holiday
-        ? `<article>${t.holiday}</article><p>${t.thanks}</p>`
-        : `<article><b><span aria-hidden="true">📦</span> ${t.ownLabel}</b>${t.ownDate}</article>
-           <article><b><span aria-hidden="true">🚚</span> ${t.centralLabel}</b>${t.centralDate}</article>
-           <p>${t.orders} ${t.thanks}</p>`;
+    if (section.dataset.stock !== lines.stock) {
+      section.dataset.stock = lines.stock;
+      section.innerHTML = `<article><span aria-hidden="true">📦</span> <b>${lines.stock}</b></article>
+        <article><span aria-hidden="true">🚚</span> <b>${lines.dispatch}</b></article>
+        <p>${t.orders} ${t.thanks}</p>`;
     }
     if (!dialog.open) {
       document.body.append(dialog);
