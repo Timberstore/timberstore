@@ -134,3 +134,11 @@ Produkty → detail produktu → Obrázky: nahraná nová hlavná fotka (produkt
 | 1 212 produktov, nová fotka na 1. mieste, predošlá hlavná fotka zmazaná | predošlá hlavná fotka; zoznam `novy/fotky-vymena/upload-5.json` (pole `og`), pôvodné fotky z feedu v `novy/fotky-vymena/zaloha-povodne/` (súkromné pracovné repo) | nahrať súbor zo zálohy a dať ho na 1. miesto, novú zmazať |
 
 1 212/1 212 uložení SAVED, overené na živom webe obsahom: 1 212/1 212 zhoda. 9 produktov s 404 v detaile vynechaných.
+
+## 2026-12-20 · Produkt 392580 (ABSB 4528W/189) uložený bez zmeny
+
+Produkty → detail 392580 → Uložit bez zmeny polí, pokus, či sa hrana po uložení vypadne z filtra „Skladom“ na /abs-hrany/. Nevypadla: filter číta príznaky, ktoré prichádzajú z Mergada (riešené v Mergado projekte 362420, pozri `mergado/POISTKY.md` v pracovnom repe).
+
+| Kde | Pôvodný stav | Teraz | Dopad | Vrátenie |
+|---|---|---|---|---|
+| Produkt 392580 | dostupnosť pri zásobe: Centrálny sklad; mimo zásoby: prázdne; sklady TIMBER SKLAD 0, Centrálny 257, Dolný Hričov 0; príznaky doubledot[2] a doubledot[507] zaškrtnuté | rovnaké | žiadny | netreba |
