@@ -142,3 +142,16 @@ Produkty → detail 392580 → Uložit bez zmeny polí, pokus, či sa hrana po u
 | Kde | Pôvodný stav | Teraz | Dopad | Vrátenie |
 |---|---|---|---|---|
 | Produkt 392580 | dostupnosť pri zásobe: Centrálny sklad; mimo zásoby: prázdne; sklady TIMBER SKLAD 0, Centrálny 257, Dolný Hričov 0; príznaky doubledot[2] a doubledot[507] zaškrtnuté | rovnaké | žiadny | netreba |
+
+## 2026-12-20 · SEO dávka 7: titulky, popisy pre Google a úvodné texty kategórií a značiek
+
+Produkty → Kategórie → detail kategórie (polia `metaTitle`, `metaDescription`, `description`) a Produkty → Značky → detail značky (`metaTitle`, `metaDescription`), uložené cez formulár, ostatné polia bez zmeny. Schválil Daniel, Samuel: „uz len rob a rob“.
+
+| Čo | Pôvodný stav | Vrátenie |
+|---|---|---|
+| 123 kategórií – popis pre Google (`metaDescription`) | pôvodné texty v `seo/davka-7/pred-kategorie.csv` (pracovné repo), stĺpec `pred` | vložiť `pred` do poľa a uložiť |
+| 13 kategórií – titulok (`metaTitle`) | to isté | to isté |
+| 8 kategórií – úvodný text (`description`, /legrabox/, /led-profily/, /vysuvy-a-bocnice-3/, /strong-2/, /hettich/, /antaro/, /priborniky/, /vyklopne-mechanizmy/) | to isté | to isté |
+| 34 značiek – titulok a popis pre Google | `seo/davka-7/pred-znacky.csv` | to isté |
+
+Overené na živom webe: 136 kategórií + 34 značiek, 0 odchýlok; nadpisy, úvodné texty (okrem 8 zámerných) a počty produktov na stránkach bez zmeny (porovnanie `seo/davka-7/web-pred.json` × `web-po.json`).
