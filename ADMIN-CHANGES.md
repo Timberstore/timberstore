@@ -88,3 +88,9 @@ Po aktivácii v Shoptete overená živá titulka www.timberstore.sk v Chromiu (d
 ## 2026-12-20 · final Christmas notice candidate
 
 Owner updated the native information strip in Vzhľad a obsah → Editor → Ďalšie nastavenia (previous heading: VIANOČNÉ DORUČENIE; new heading: ŠŤASTNÉ A VESELÉ VIANOCE!). This candidate preserves its HTML and native close button. HEAD activation has not been performed. See [candidate QA and rollback](docs/releases/v0.7.7-vianoce.7.md).
+
+### Potvrdené nasadenie v0.7.7-vianoce.7 – 20. 12. 2026
+
+Daniel schválil preview a nasadenie. Tag a GitHub Release publikované na `2ff4f4e9a90f1275eb4b8ed9cdd955e17a47deb7`; oba distribučné súbory na jsDelivr sú byte-identické so schváleným buildom. V Shoptet → Editor → HTML kód → Záhlavie zmenený jediný výskyt `var PROD = 'v0.7.7-vianoce.6'` na `var PROD = 'v0.7.7-vianoce.7'`. Úplný obsah záhlavia po úprave porovnaný s očakávaným (2932 znakov); Shoptet potvrdil uloženie. Ostatné polia vrátane natívneho spodného oznamu ponechané.
+
+Živá titulka načítala oba CDN súbory v0.7.7-vianoce.7. Overené: nový horný pás, nový blokujúci dialóg, tlačidlo ROZUMIEM dialóg zavrie a po reloade sa v tej istej relácii neopakuje; dolný natívny oznam a jeho krížik prítomné, sviatočný text v kontaktnom páse. Samostatný mobilný produkčný test nevykonaný. Natívne produktové termíny doručenia nezmenené. Rollback: iba PROD v záhlaví vrátiť na v0.7.7-vianoce.6 a uložiť. Tag ostáva nemenný.
