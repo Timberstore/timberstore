@@ -173,6 +173,8 @@ export const SEL = {
   footerOnlinePayments: '.custom-footer__onlinePayments p',
   legacyEmptyCartScript: 'script[src*="timber-empty-cart.js"]',
   // Apollo information toast; retain its native click-to-dismiss hook.
+  holidayInformationMessage: '.site-msg.information',
+  holidayInformationHeading: '.text > div > :first-child',
   informationMessageClose: '.site-msg.information .js-close-information-msg',
   // Apollo header/service contacts, verified on the live storefront.
   headerServiceBar: '.top-navigation-bar',

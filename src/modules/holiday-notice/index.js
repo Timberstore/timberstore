@@ -1,53 +1,45 @@
 import { setHolidayDispatch } from '../cart-presentation/checkout.js';
+import { updateHours } from '../header-service-bar/index.js';
 import syncDialog from './dialog.js';
 import { TEXTS } from '../../core/texts.js';
+import { SEL } from '../../core/selectors.js';
+import { holidayActive, holidayEnd } from '../../core/holiday.js';
 
-// Europe/Bratislava is CET (+01:00) at both winter boundaries.
-const stockEnd = Date.UTC(2026, 11, 18, 11);
-const end = Date.UTC(2027, 0, 7, 23);
 let timer;
 let activeEnd;
+let bound = false;
+const t = TEXTS.holidayNotice;
+const lines = {
+  stock: t.closed,
+  dispatch: `${t.dispatch} <strong class="ts-xdate">${t.centralDate}</strong>`,
+};
 
-function syncShoptetNotice(lines) {
-  for (const box of document.querySelectorAll('.site-msg.information')) {
-    const content = box.querySelector('.text > div');
-    if (!content?.firstElementChild?.textContent.includes('VIANOČNÉ DORUČENIE')) continue;
-    if (!lines) {
-      box.remove();
-      continue;
-    }
-    const [, central, stock, footer] = content.children;
-    if (!central || !stock) continue;
-    central.innerHTML = lines.dispatch + '.';
-    stock.innerHTML = lines.stock;
-    footer?.remove();
+function syncShoptetNotice(active) {
+  // The merchant already edited the native notice. Preserve its markup and
+  // native close control. Only remove matching seasonal messages on expiry.
+  if (active) return;
+  for (const box of document.querySelectorAll(SEL.holidayInformationMessage)) {
+    const heading = box.querySelector(SEL.holidayInformationHeading)?.textContent;
+    if (t.nativeHeadings.some((text) => heading?.includes(text))) box.remove();
   }
 }
 
 function render() {
-  const now = Date.now();
-  const next = now < stockEnd ? stockEnd : now < end ? end : 0;
-  const t = TEXTS.holidayNotice;
-  const stock = `<span class="ts-checkout-stock-accent">${TEXTS.checkout.stockAccent}</span>`;
-  const central = `<span class="ts-checkout-dispatch-accent">${TEXTS.checkout.dispatchAccent}</span>`;
-  const lines = next && {
-    stock: now < stockEnd
-      ? `${t.stock} ${stock} <span>${t.deadline}</span> <strong class="ts-xdate">${t.stockDate}</strong> <strong>${t.time}</strong>`
-      : t.paused.replace(TEXTS.checkout.stockAccent, stock),
-    dispatch: `${t.central} ${central} <span>${t.after}</span> <strong class="ts-xdate">${t.centralDate}</strong>`,
-  };
+  const active = holidayActive();
   clearTimeout(timer);
-  if (next) timer = setTimeout(render, Math.min(next - now, 2e9));
-  syncDialog(lines);
-  if (activeEnd === next) return;
-  syncShoptetNotice(lines);
-  setHolidayDispatch(lines);
-  activeEnd = next;
+  if (active) timer = setTimeout(render, Math.min(holidayEnd - Date.now(), 2e9));
+  syncDialog(active ? lines : null);
+  syncShoptetNotice(active);
+  document.documentElement.classList.toggle('ts-holiday-active', active);
+  if (activeEnd === active) return;
+  activeEnd = active;
+  setHolidayDispatch(active ? lines : null);
+  updateHours();
   document.querySelector('.ts-holiday-notice')?.remove();
-  if (!lines) return;
+  if (!active) return;
   document.body.insertAdjacentHTML(
     'afterbegin',
-    `<div class="ts-holiday-notice"><b>${lines.stock}</b><span>${lines.dispatch}.</span></div>`,
+    `<div class="ts-holiday-notice"><b>${t.title}</b><span>${lines.stock} ${lines.dispatch}.</span></div>`,
   );
 }
 
@@ -56,6 +48,8 @@ export default {
   pages: ['*'],
   init() {
     render();
+    if (bound) return;
+    bound = true;
     document.addEventListener('visibilitychange', render);
     window.addEventListener('pageshow', render);
   },

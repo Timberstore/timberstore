@@ -1,6 +1,6 @@
 import { TEXTS } from '../../core/texts.js';
 
-const key = 'timberstore_christmas_2026_acknowledged';
+const key = 'timberstore_christmas_2026_closure_acknowledged';
 let acknowledged = false;
 
 function closeDialog(dialog) {
@@ -66,8 +66,7 @@ export default function syncDialog(lines) {
     const section = dialog.querySelector('section');
     if (section.dataset.stock !== lines.stock) {
       section.dataset.stock = lines.stock;
-      section.innerHTML = `<article><span aria-hidden="true">📦</span> <div>${lines.stock}</div></article>
-        <article><span aria-hidden="true">🚚</span> <div>${lines.dispatch}</div></article>
+      section.innerHTML = `<article><span aria-hidden="true">🚚</span> <div>${lines.dispatch}</div></article>
         <p>${t.orders}</p><p>${t.thanks}</p>`;
     }
     if (!dialog.open) {

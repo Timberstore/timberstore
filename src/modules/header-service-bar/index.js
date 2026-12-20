@@ -4,6 +4,7 @@ import { SHOPTET_EVENTS } from '../../core/events.js';
 import { addContactIcon } from '../../core/contact-icons.js';
 import { SOCIALS, CONTACT_FORM, CHECKOUT_SUPPORT_EMAIL } from '../../core/contacts.js';
 import { syncMobileCart, releaseMobileCart } from './mobile-cart.js';
+import { holidayActive } from '../../core/holiday.js';
 import { isBusinessOpen } from './business-hours.js';
 
 let observer;
@@ -164,13 +165,16 @@ function onBreakpoint() {
 }
 
 export function updateHours() {
-  const open = String(isBusinessOpen());
-  const status = open === 'true' ? TEXTS.header.open : TEXTS.header.closed;
+  const holiday = holidayActive();
+  const open = String(!holiday && isBusinessOpen());
+  const label = holiday ? TEXTS.holidayNotice.hours : TEXTS.header.hours;
+  const status = holiday ? TEXTS.holidayNotice.closed : open === 'true' ? TEXTS.header.open : TEXTS.header.closed;
   for (const hours of document.querySelectorAll('.ts-service-bar__hours')) {
-    if (hours.dataset.open === open) continue;
+    if (hours.dataset.open === open && hours.lastChild?.textContent === label) continue;
+    if (hours.lastChild?.nodeType === Node.TEXT_NODE) hours.lastChild.textContent = label;
     hours.dataset.open = open;
     hours.title = status;
-    hours.setAttribute('aria-label', `${TEXTS.header.hours} — ${status}`);
+    hours.setAttribute('aria-label', `${label} — ${status}`);
   }
 }
 
@@ -181,7 +185,7 @@ export function addHours(contacts) {
   const dot = document.createElement('span');
   dot.className = 'ts-service-bar__status';
   dot.setAttribute('aria-hidden', 'true');
-  hours.append(dot, document.createTextNode(TEXTS.header.hours));
+  hours.append(dot, document.createTextNode(holidayActive() ? TEXTS.holidayNotice.hours : TEXTS.header.hours));
   contacts.prepend(hours);
 }
 

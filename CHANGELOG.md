@@ -1,3 +1,7 @@
+## [0.7.7-vianoce.7 candidate](docs/releases/v0.7.7-vianoce.7.md)
+
+- Jednotný sviatočný oznam, nové potvrdenie, sviatočné hodiny a zachovanie natívneho prúžka. Automatický návrat 08/01/2027.
+
 ## [0.7.7-vianoce.6](docs/releases/v0.7.7-vianoce.6.md)
 
 - Jemnejšia typografia dialógu a pevná verzia v HEAD. Staré odkazy ani cookies už neaktivujú preview.
